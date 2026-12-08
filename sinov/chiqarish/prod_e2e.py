@@ -103,7 +103,7 @@ try:
                 try: ev("__bjUch().tugat(40)")
                 except Exception: pass
                 pg.wait_for_timeout(400)
-            if ev("!!(window.__bjCur && __bjCur() && __bjCur().cb && __bjCur().it && document.querySelector('#body') && !document.querySelector('.scrim'))"):
+            if ev("!!(window.__bjCur && __bjCur() && __bjCur().cb && __bjCur().it && !(__bjCur().st && __bjCur().st.fin) && document.querySelector('#body') && !document.querySelector('.scrim'))"):   # 0.11.0: yakunlangan savolga qayta javob yo'q — «Davom» bosiladi
                 ev("window.__jv=__bjCur().it"); ev(f"window.__bjJavob({'true' if random.random() < 0.8 else 'false'})"); jav += 1
                 pg.wait_for_timeout(450); continue
             t = tugma_bos(); bos.append(t); pg.wait_for_timeout(450)
@@ -148,7 +148,7 @@ try:
                 pg.click('[data-tush]'); pg.wait_for_timeout(4600)
                 if pg.locator('[data-sora]').count(): pg.click('[data-sora]'); pg.wait_for_timeout(500)
                 elif pg.locator('[data-tok]').count(): pg.click('[data-tok]'); pg.wait_for_timeout(300)
-            if ev("!!(window.__bjCur && __bjCur() && __bjCur().cb && __bjCur().it && document.querySelector('#body') && !document.querySelector('.scrim'))"):
+            if ev("!!(window.__bjCur && __bjCur() && __bjCur().cb && __bjCur().it && !(__bjCur().st && __bjCur().st.fin) && document.querySelector('#body') && !document.querySelector('.scrim'))"):   # 0.11.0: yakunlangan savolga qayta javob yo'q — «Davom» bosiladi
                 ev(f"window.__bjJavob({'true' if random.random() < 0.7 else 'false'})"); pg.wait_for_timeout(450)
             else: tugma_bos(); pg.wait_for_timeout(450)
         if PE: ok(False, f"mashq/tushunmadim {bid[:4]}: {PE[:2]}"); PE.clear()

@@ -132,8 +132,10 @@ body.th-orol .road{background:rgba(255,255,255,.18)}
 .slot{min-width:56px;min-height:64px;border-radius:14px;border:3px dashed var(--optline);background:rgba(255,255,255,.9);color:#172033;font-size:1.7rem;font-weight:800}.slot.f{border-style:solid;border-color:var(--acc)}.slot.no{border-color:var(--no);background:#FDECEC}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .tile{min-width:56px;min-height:60px;border-radius:14px;border:0;background:#fff;color:#172033;font-size:1.6rem;font-weight:800;box-shadow:0 5px 0 #C9D2E0}.tile:disabled{opacity:.25}
+.tile.tutuq{font-size:2.3rem;line-height:1;background:#FFF4D6;box-shadow:0 5px 0 #E2B54A}
+.eslat{background:#EAF4FF;border:2px solid #5B9BD5;border-radius:16px;padding:10px 12px;margin:0 0 10px;font-weight:600;color:#172033;font-size:.95rem;line-height:1.45}
 .tart{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tb .badge{position:absolute;top:6px;left:8px;font-style:normal;font-size:1rem;background:var(--ok);color:#fff;border-radius:999px;min-width:24px}.tb .badge:empty{display:none}
-.farq{display:flex;flex-direction:column;gap:8px}.fg{display:grid;gap:6px}
+.farq{display:flex;flex-direction:column;gap:8px}.fg{display:grid;gap:6px}.fc.juft{outline:3px solid #5B9BD5;outline-offset:1px}
 .fc{min-height:56px;min-width:56px;font-size:1.9rem;background:#fff;border:2px solid #D5DCE8;border-radius:12px;padding:0}.fc.ok{border-color:var(--ok);background:#E7F7EA}.fc.no{border-color:var(--no);animation:shk .35s}.fc.blink{animation:blink .4s 4}
 .fc.fl{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;font-size:1.5rem}
 @keyframes blink{50%{background:#FFE082}}
@@ -1398,9 +1400,12 @@ add('L.3', { fan: 'mant', nom: 'Juftini top', me: 8, gen(q) {
 }, chk: it => it.ex.p[1] === it.a || 'juft' });
 /* L.4 Farqini top: ikki panjara, o'ngdagisida d ta farq */
 add('L.4', { fan: 'mant', nom: 'Farqini top', me: 20, gen(q) {
-  const [r, c, d] = q === 1 ? [2, 3, 2] : q === 2 ? [3, 3, 3] : [3, 4, 4], set = shuf(KAT[pick(Object.keys(KAT))].concat(pick(SEMA))).slice(0, 6);
+  /* 0.11.0 (tahlil: 3 bolada ham 11–40% — farq bir to'plamdan, ba'zan 🔴/🟠, 🌸/🌷 kabi o'xshash belgi bo'lgan): rangli doiralar olib tashlandi;
+     q1–q2 da farq BOSHQA turkumdan (mevalar orasida mashina) — ko'zga tashlanadi; q3 — o'sha to'plamdan (qiyinroq). */
+  const [r, c, d] = q === 1 ? [2, 3, 2] : q === 2 ? [3, 3, 3] : [3, 4, 4], kk = Object.keys(KAT), k0 = pick(kk), set = shuf(KAT[k0].concat(pick(SEMA.slice(1)))).slice(0, 6);
   const A = []; for (let i = 0; i < r * c; i++) A.push(pick(set)); const B2 = A.slice(), diff = sample(A.map((_, i) => i), d);
-  diff.forEach(i => { B2[i] = pick(set.filter(x => x !== A[i])); });
+  const boshqa = shuf(KAT[pick(kk.filter(x => x !== k0))].filter(x => !set.includes(x)));
+  diff.forEach((i, j) => { B2[i] = q < 3 && boshqa.length > j ? boshqa[j] : pick(set.filter(x => x !== A[i])); });
   return { t: 'farq', sav: `O'ngdagi rasmda ${d} ta farqni top`, r, c, A, B: B2, diff: diff.sort((a, b) => a - b), a: diff.join(','), k: A.join('') + diff.join(), sig: A.join('') + B2.join(''), ota: 'Qatorma-qator solishtirsin, barmog\'i bilan.' };
 }, chk: it => { const d = []; it.A.forEach((x, i) => { if (x !== it.B[i]) d.push(i); }); return d.join(',') === it.a || 'farq'; } });
 /* L.5 Ketma-ketlik: to'g'ri tartibda bosish */
@@ -2664,9 +2669,9 @@ BJ.vis = vis;
 (function (G) {
 'use strict';
 const BJ = G.BJ, A = BJ.A = {}, gen = BJ.gen, B = BJ.bank;
-A.VER = '0.10.0';
+A.VER = '0.11.0';
 /* 🆕 Shu versiyada nima yangi — version.json «yangi» bilan bir xil (sinov tekshiradi); ota-ona panelida «🆕 Yangilik» kartasi shundan */
-A.YANGI = ["🎁 Har bosqichdan keyin 3 ta sovg'adan birini tanla: jonivor, o'yinchoq, kiyim, mashina", "🐾 Jonivoringni boq va katta qil · 🛍 do'kondan ⭐ yoki so'mga ol", "🎨 Rassom: rasm chiz, misol yechib raqamli bo'ya — galereyang bor", "⏱ Missiya qisqaroq: 3 bosqich, oxirida KATTA sovg'a"];
+A.YANGI = ["🧠 Qiyin mavzu endi dam oladi: avval eslatma, keyin osonroq savol — o'zing yechasan", "🎯 Arena endi o'zingga mos savollar beradi — juda qiyini kamroq chiqadi", "🔍 «Farqini top»: farq ko'zga tashlanadi, chapdagini bossang — juftini ko'rsatadi", "🔤 So'z yozishda tugma tuzatildi, tutuq belgisi ʼ kattaroq"];
 /* Oddiy versiya nomi (foydalanuvchi so'rovi, 05.11): 0.6.0 → «6», 0.6.1 → «6.1», 1.2.0 → «1.2». Ekranda shu ko'rinadi, ichkarida A.VER qoladi. */
 A.VERK = (() => { const p = A.VER.split('.').map(Number); return p[0] ? p[0] + '.' + p[1] : p[1] + (p[2] ? '.' + p[2] : ''); })();
 /* ☁️ 0.8.2: yuborish belgisi (faqat oila akkaunti ulangan qurilmada): ☁️✓ yuborilgan · ⏳ yuborilyapti · 📡✕ internet yo'q (natija shu qurilmada) */
@@ -2806,11 +2811,30 @@ function recordAnswer(b, it, r) {
   t.oldin.push(it.k); if (t.oldin.length > 40) t.oldin.shift();
   const kd = t.kun[k] || (t.kun[k] = [0, 0, 0]); kd[0]++; kd[1] += r.togri_1 ? 1 : 0; kd[2] += r.javob_ms;
   const old = t.holat; adapt(b, it.tugun); t.holat = holatOf(b, it.tugun);
+  if (!it.kalib && !damda(b, it.tugun) && zaifMi(t)) { tormoz(b, it.tugun, 'javob'); return null; }   /* 🧗 0.11.0 */
   if (!r.togri && r.tur !== 'arena') addTakror(b, it.tugun, t.q);
   if (t.holat === 'ozl' && old !== 'ozl') { t.ozlSana = k; t.srs = { box: 0, due: addDays(k, 2) }; advance(b, it.tugun); return 'ozl'; }
   if (t.srs && r.tur === 'takror') { if (r.togri_1) { t.srs.box = Math.min(2, t.srs.box + 1); t.srs.due = addDays(k, [2, 7, 21][t.srs.box]); } else { t.srs.box = 0; t.srs.due = addDays(k, 2); t.holat = 'mashq'; } }
   return null;
 }
+/* 🧗 0.11.0 QIYINCHILIK TORMOZI (u 09.12: «kim qayerda xato qilayotganini ko'rib, tuzat»). Tahlil: bolalar 17–45% aniqlikdagi mavzuni haftalab takrorlagan —
+   eski tartib zaif mavzuni KO'PROQ berardi (fokus 50%, arena — eng yomon 5 ta, arab ×2), bola taxmin qilib bosardi, qiziqish so'ndi.
+   Endi: oxirgi 12 urinishdan ≥10 tasi bor va 1-urinish aniqligi < 45% → mavzu 2 kun dam (missiya fokusi, takror, arena, xato-savol, arab tanlovidan chiqadi),
+   q=1, oyna oxirgi 4 taga qisqaradi (qaytgach 6 ta yangi javobsiz qayta tormoz yo'q). Zanjirning joriy mavzusi dam olsa — oldingi qadam beriladi (pickNode).
+   Qaytganda 1-savol ustida «📖 Avval eslab olaylik» (t.eslat → it.eslat). Hamma nomzod dam olsa — dam e'tiborga olinmaydi (damsiz). b.tz — bir martalik ko'chirish. */
+const TORMOZ = { oyna: 12, min: 10, chegara: 0.45, kun: 2 };
+function zaifMi(t) { const w = ((t && t.oyna) || []).slice(-TORMOZ.oyna); return w.length >= TORMOZ.min && sum(w) / w.length < TORMOZ.chegara; }
+function damda(b, id) { const t = b && b.tugun && b.tugun[id]; return !!(t && t.dam && todayKey() < t.dam); }
+function damsiz(b, ids) { const r = ids.filter(id => !damda(b, id)); return r.length ? r : ids; }
+function tormoz(b, id, sabab) {
+  const t = nodeSt(b, id), w = t.oyna.slice(-TORMOZ.oyna), acc = w.length ? Math.round(100 * sum(w) / w.length) : 0, d = gen.reg[id];
+  t.dam = addDays(todayKey(), TORMOZ.kun); t.q = 1; t.oyna = t.oyna.slice(-4); t.eslat = 1; if (t.holat === 'ozl') t.holat = 'mashq';
+  if (Array.isArray(b.takror)) b.takror = b.takror.filter(x => x.tugun !== id);
+  const ch = chainOf(id), Z = ch ? ZANJIR[ch] : [], i = Z.indexOf(id), F = ch && b.fan[ch === 'al' ? 'ar' : ch], orqa = F && F.cur === id && i > 0 ? Z[i - 1] : null;
+  if (b.reja && Array.isArray(b.reja.izoh)) b.reja.izoh = b.reja.izoh.filter(x => x.indexOf('🧗 ' + id + ' ') !== 0).concat(`🧗 ${id} ${d ? d.nom : ''}: aniqlik ${acc}% — ${TORMOZ.kun} kun dam${orqa ? ', shu orada oldingi qadam ' + orqa : ''}, qaytganda avval eslatma`);
+  pushLog(b.id, { t: 'tormoz', ts: Date.now(), bola: b.id, tugun: id, acc, sabab: sabab || 'javob', orqa });
+}
+function tormozKochir(b) { if ((b.tz || 0) >= 1) return 0; let n = 0; Object.keys(b.tugun || {}).forEach(id => { if (gen.reg[id] && !damda(b, id) && zaifMi(b.tugun[id])) { tormoz(b, id, 'tahlil'); n++; } }); b.tz = 1; return n; }
 function addTakror(b, id, q) { const ex = b.takror.find(x => x.tugun === id); const k = todayKey(); if (ex) { ex.box = 0; ex.due = addDays(k, 1); } else b.takror.push({ tugun: id, q, box: 0, due: addDays(k, 1) }); if (b.takror.length > 60) b.takror.shift(); }
 function takrorDone(b, id, ok) { const x = b.takror.find(y => y.tugun === id); if (!x) return; if (!ok) { x.box = 0; x.due = addDays(todayKey(), 1); return; } x.box++; if (x.box >= 3) b.takror = b.takror.filter(y => y !== x); else x.due = addDays(todayKey(), [1, 3, 7][x.box]); }
 function chainOf(id) { for (const f of Object.keys(ZANJIR)) if (ZANJIR[f].includes(id)) return f; return null; }
@@ -2820,7 +2844,7 @@ function advance(b, id) {
   if (j < Z.length) F.cur = Z[j]; else F.done = true;
   if (ch === 'al' && id === 'AL.7') { b.arab = 'asosiy'; F.cur = null; A.toast && A.toast('🕌 Alifbo yo\'li tugadi — endi asosiy ligada!'); }
 }
-Object.assign(A, { nodeSt, holatOf, HOLAT, recordAnswer, takrorDone, norm, chainOf, advance });
+Object.assign(A, { nodeSt, holatOf, HOLAT, recordAnswer, takrorDone, norm, chainOf, advance, TORMOZ, zaifMi, damda, damsiz, tormoz, tormozKochir });
 /* ================= KALIBRLASH (D1–D2, zinapoya usuli) ================= */
 function kalibNew(f, start, ota) { const Z = ZANJIR[f], s = Z.indexOf(start); return { lo: Math.max(0, s - 8), hi: Math.min(Z.length - 1, s + 10), cur: s, step: ota ? 1 : 3, n: 0, ok: 0, pass: -1, fail: 1e9, probes: 0, max: ota ? 3 : 8, done: false }; }
 function kalibNode(f, K) { return ZANJIR[f][K.cur]; }
@@ -2843,20 +2867,21 @@ const isSunday = () => new Date().getDay() === 0;
 const blokSoni = (min, me, b) => A.TEZ ? 2 : Math.max(3, Math.round(clamp(Math.round(min * 60 / (me + 5)), 3, 16) * (((b.reja && b.reja.qisqa) || b.qisqaKun === todayKey()) ? 0.75 : 1)));
 /* 0.4.1: oxirgi missiyada 2-yarmida aniqlik 15+ punkt tushgan bo'lsa (charchash) — bugungi missiya qisqaroq */
 function kechaCharch(b) { const t = todayKey(); for (let i = 1; i <= 3; i++) { const d = b.kun[addDays(t, -i)]; if (!d || !d.yarim) continue; const y = d.yarim; if (y[0][0] < 10 || y[1][0] < 10) continue; return pct(y[1][1], y[1][0]) - pct(y[0][1], y[0][0]) <= -15; } return false; }
-function dueReview(b, fan) { const k = todayKey(); const out = []; b.takror.forEach(x => { if (x.due <= k && tugunOn(b, x.tugun) && (!fan || gen.reg[x.tugun] && gen.reg[x.tugun].fan === fan)) out.push({ tugun: x.tugun, q: x.q, tur: 'takror' }); });
-  Object.keys(b.tugun).forEach(id => { const t = b.tugun[id]; if (t.srs && t.srs.due <= k && tugunOn(b, id) && (!fan || gen.reg[id] && gen.reg[id].fan === fan) && !out.some(o => o.tugun === id)) out.push({ tugun: id, q: t.q, tur: 'takror' }); }); return out; }
+function dueReview(b, fan) { const k = todayKey(); const out = []; b.takror.forEach(x => { if (x.due <= k && tugunOn(b, x.tugun) && !damda(b, x.tugun) && (!fan || gen.reg[x.tugun] && gen.reg[x.tugun].fan === fan)) out.push({ tugun: x.tugun, q: x.q, tur: 'takror' }); });
+  Object.keys(b.tugun).forEach(id => { const t = b.tugun[id]; if (t.srs && t.srs.due <= k && tugunOn(b, id) && !damda(b, id) && (!fan || gen.reg[id] && gen.reg[id].fan === fan) && !out.some(o => o.tugun === id)) out.push({ tugun: id, q: t.q, tur: 'takror' }); }); return out; }
 function knownLetters(b) { const L = gl(b.daraja); if (L !== 'g0') return null; return BJ.harfTartib.slice(0, clamp(b.harfK || 2, 2, BJ.harfTartib.length)); }
 /* Bitta topshiriq uchun tugun tanlash */
 function pickNode(b, fan, ctx) {
   const L = gl(b.daraja), F = b.fan[fan] || {}, R = Math.random();
   if (F.kalib && !F.kalib.done && dayNo(b) <= 2) return { tugun: kalibNode(fan, F.kalib), q: 2, tur: 'missiya', kalib: 1 };
   if (fan === 'til' && L === 'g0') return pickLetters(b);
-  if (fan === 'mant') { const types = ctx.mantTypes; return { tugun: types[ctx.i % types.length], q: mantQ(b, types[ctx.i % types.length]), tur: 'missiya' }; }
+  if (fan === 'mant') { const types = damsiz(b, ctx.mantTypes), id = types[ctx.i % types.length]; return { tugun: id, q: mantQ(b, id), tur: 'missiya' }; }
   if (fan === 'ar') { if (b.arab === 'asosiy') { const p = arPick(b, ctx && ctx.bolim); if (p) return p; } return { tugun: F.cur || 'AL.1', q: nodeSt(b, F.cur || 'AL.1').q, tur: 'missiya' }; }
-  const rev = dueReview(b, fan), Z = ZANJIR[fan] || [], cur = F.cur || Z[0];
+  const rev = dueReview(b, fan), Z = ZANJIR[fan] || []; let cur = F.cur || Z[0];
+  if (damda(b, cur)) { const i = Z.indexOf(cur); if (i > 0) cur = Z[i - 1]; }   /* 🧗 0.11.0: joriy mavzu dam olsa — oldingi qadam */
   if (R < 0.2 && rev.length) return Object.assign({}, rev[Math.floor(Math.random() * rev.length)]);
-  const weak = Object.keys(b.tugun).filter(id => id !== cur && gen.reg[id] && gen.reg[id].fan === (fan === 'yoz' ? 'yoz' : fan) && ['qiyin', 'mashq'].includes(b.tugun[id].holat) && Z.includes(id));
-  const fok = (b.reja && b.reja.fokus && b.reja.fokus[fan] || []).filter(id => id !== cur);
+  const weak = Object.keys(b.tugun).filter(id => id !== cur && gen.reg[id] && gen.reg[id].fan === (fan === 'yoz' ? 'yoz' : fan) && ['qiyin', 'mashq'].includes(b.tugun[id].holat) && Z.includes(id) && !damda(b, id));
+  const fok = (b.reja && b.reja.fokus && b.reja.fokus[fan] || []).filter(id => id !== cur && !damda(b, id));
   if (R < 0.5 && (fok.length || weak.length)) { const id = (fok.length ? fok : weak)[Math.floor(Math.random() * (fok.length ? fok : weak).length)]; return { tugun: id, q: nodeSt(b, id).q, tur: 'missiya' }; }
   return { tugun: cur, q: nodeSt(b, cur).q, tur: 'missiya' };
 }
@@ -2864,7 +2889,9 @@ function pickNode(b, fan, ctx) {
 function arMavjud(bolim) { return BJ.arab ? BJ.arab.mavjud(S, (BJ.arab.BOLIM[bolim || 'aralash'] || BJ.arab.BOLIM.aralash).ids) : []; }
 function arPick(b, bolim) {
   const ids = arMavjud(bolim); if (!ids.length) return null;
-  const w = ids.map(id => { const t = b.tugun[id]; return !t ? 1.2 : ['qiyin', 'mashq'].includes(t.holat) ? 2 : t.holat === 'ozl' ? 0.6 : 1; });
+  /* 🧗 0.11.0: dam olayotgan — 0; juda zaif (<45%) — 0,6; qiyin/mashq — 1,6 (avval ×2 edi: 25% aniqlikdagi tajvid haftalab chiqqan) */
+  let w = ids.map(id => { const t = b.tugun[id]; if (!t) return 1.2; if (damda(b, id)) return 0; const o = t.oyna.slice(-12), a = o.length >= 6 ? sum(o) / o.length : 0.6; return a < TORMOZ.chegara ? 0.6 : ['qiyin', 'mashq'].includes(t.holat) ? 1.6 : t.holat === 'ozl' ? 0.6 : 1; });
+  if (!sum(w)) w = ids.map(() => 1);
   let r = Math.random() * sum(w), i = 0; while (i < ids.length - 1 && r > w[i]) { r -= w[i]; i++; }
   const id = ids[i], t = nodeSt(b, id), d0 = clamp(b.arDaraja || 1, 1, 3); if (!t.n && t.q < d0) t.q = d0;
   return { tugun: id, q: t.q, tur: 'missiya' };
@@ -2902,7 +2929,9 @@ function makeItem(b, sel) {
   let it; try { it = gen.make(sel.tugun, sel.q || t.q, ctx); if (sel.harf && it.harf && it.harf !== sel.harf) { for (let i = 0; i < 12 && it.harf !== sel.harf; i++) it = gen.make(sel.tugun, sel.q || t.q, ctx); } }
   catch (e) { it = gen.make('M1.1', 1, {}); }
   const v = gen.valid(it); if (v !== true) { console.warn('topshiriq yaroqsiz', sel.tugun, v); it = gen.make('M0.3', 1, ctx); }
-  it.tur = sel.tur || 'missiya'; if (sel.kalib) it.kalib = 1; if (sel.harf) it.harf = it.harf || sel.harf; it.fan = gen.reg[it.tugun].fan; return it;
+  it.tur = sel.tur || 'missiya'; if (sel.kalib) it.kalib = 1; if (sel.harf) it.harf = it.harf || sel.harf; it.fan = gen.reg[it.tugun].fan;
+  if (t.eslat && it.tugun === sel.tugun && !damda(b, sel.tugun) && !['dars', 'sora', 'duel', 'qiyin3'].includes(it.tur) && !it.kalib) { it.eslat = 1; delete t.eslat; }   /* 🧗 0.11.0: dam olgandan keyingi 1-savol */
+  return it;
 }
 /* Kunning arab so'zlari: liga uchun bir xil 10 so'z (sana bo'yicha) */
 function duelWords(sana) {
@@ -3017,7 +3046,8 @@ function autoPlan(b, wk) {
   Object.keys(st.nodes).forEach(id => { const n = st.nodes[id], d = gen.reg[id]; if (!d) return; const acc = n.n ? n.ok1 / n.n : 0, med = median(n.ms) / 1000, hintR = n.hint / n.n;
     /* me'yor: bolaning o'z medianasi (asl me'yorning 0,6–1,5 oralig'ida) */
     if (n.n >= 8) b.me[id] = Math.round(clamp(med, d.me * 0.6, d.me * 1.5) * 10) / 10;
-    const f = d.fan; if (acc < 0.6 || hintR > 0.4) { (fokus[f] = fokus[f] || []).push(id); izoh.push(`🔴 ${id} ${d.nom}: aniqlik ${pct(n.ok1, n.n)}% — oldingi qadam, «narsa → rasm»`); }
+    const f = d.fan; if (damda(b, id)) return;   /* 🧗 dam olayotgan mavzu fokusga kirmaydi */
+    if (acc < 0.6 || hintR > 0.4) { if (!(n.n >= TORMOZ.min && acc < TORMOZ.chegara)) (fokus[f] = fokus[f] || []).push(id); izoh.push(`🔴 ${id} ${d.nom}: aniqlik ${pct(n.ok1, n.n)}% — oldingi qadam, «narsa → rasm»`); }
     else if (acc < 0.85) (fokus[f] = fokus[f] || []).push(id); });
   Object.keys(b.fan).forEach(f => { const c = b.fan[f].cur; if (c) (yangi[f] = yangi[f] || []).push(c); });
   dueReview(b).forEach(r => { const f = gen.reg[r.tugun] && gen.reg[r.tugun].fan; if (f) (takror[f] = takror[f] || []).push(r.tugun); });
@@ -3026,7 +3056,7 @@ function autoPlan(b, wk) {
   b.shosh = b.shosh || shosh; b.reja = { hafta: wk, fokus, yangi, takror, qisqa, shosh, izoh, sana: todayKey(), taqsimot: '50% 🟡/🔴 · 30% yangi · 20% takror' };
   return b.reja;
 }
-function ensurePlans() { const wk = isoWeek(); bolalar().forEach(b => { if (!b.reja || b.reja.hafta !== wk) autoPlan(b, wk); }); save(); }
+function ensurePlans() { const wk = isoWeek(); bolalar().forEach(b => { if (!b.reja || b.reja.hafta !== wk) autoPlan(b, wk); if (!A.TEZ) tormozKochir(b); }); save(); }
 Object.assign(A, { weekStats, autoPlan, ensurePlans });
 /* ================= NOMINATSIYALAR (5.2) ================= */
 function nominatsiyalar(wk, list) {
@@ -3467,6 +3497,7 @@ function headHTML(b, it) {
   const ar = it.arab ? ' arab' : '', big = it.big || it.arab ? ' big' : '';
   let h = '';
   if (typeof it.matn === 'string' && it.matn) h += `<details class="matn" open><summary>📄 ${esc(it.matnNom || 'Matn')}</summary><p>${esc(it.matn)}</p></details>`;
+  if (it.eslat) { const ql = (DARS[it.tugun] || DARS_FAN[it.fan] || []).slice(0, 2); if (ql.length) h += `<div class="eslat" role="note"><b>📖 Avval eslab olaylik</b><br>${ql.map(escB).join('<br>')}</div>`; }   /* 🧗 0.11.0 */
   h += `<div class="q${big}${ar}"${it.arab ? ' dir="rtl" lang="ar"' : ''}>${esc(it.sav)}</div>`;
   if (it.sav2) h += `<div class="q2">${esc(it.sav2)}</div>`;
   if (it.tts && !it.ttsKeyin) h += `<button class="btn ghost say" data-say>🔊 ${it.ovozKoz ? 'Eshitish' : 'Talaffuz'}</button>${it.ovozKoz ? `<details class="otatip"><summary>👁 Kattalar uchun (ovoz chiqmasa o'qib bering)</summary><b>${esc(it.tts)}</b></details>` : ''}`;
@@ -3652,6 +3683,8 @@ function darsQadam(it) {
   out.push(...q);
   if (it.tushun) out.push(it.tushun);
   if (it.t === 'yoz') { try { out.push("Bo'g'inlab o'qi va harflarni tartib bilan joylashtir: " + BJ.uz.tok(it.a).join(' · ')); } catch (e) {} }
+  /* 0.11.0 (tahlil: diktantda 1-sinf bola tutuq belgisini doim tushirib qoldirgan — san'at → sanat) */
+  if (it.t === 'yoz' && String(it.a).indexOf("'") >= 0) out.unshift(`✋ Bu so'zda tutuq belgisi bor: «${String(it.a).replace(/'/g, 'ʼ')}». Tutuqda ovoz bir lahza to'xtaydi — o'sha joyga «ʼ» tugmasini qo'y.`);
   return out.slice(0, 5);
 }
 function javobHTML(it) {
@@ -3858,6 +3891,9 @@ if (A.TEZ) { G.__bjCur = () => CUR; /* faqat ?tez=1 avtomatik sinov uchun */
   G.__bjJavob = ok => { const C = CUR; if (C && C.cb) C.cb({ togri: !!ok, javob: ok ? C.it.a : '?', yakuniy: !ok }); }; }
 function onAnswer(b, m, st, it, st0, r) {
   const ctx = CUR; if (!ctx || ctx.it !== it) return;
+  /* 🐞 0.11.0: javob yakunlangach qayta yuborish yo'q. Tahlil: harf tugmali (yoz) savolda «Tekshir ✓» faol qolgan — bola «Davom» o'rniga uni 30–40 marta
+     bosgan, har bosish yangi xato javob + «dars» yozgan (1 bolada 96 ta soxta xato), adaptatsiya mavzuni yanada ko'proq bergan. */
+  if (st0.fin) return;
   r.shoshildi = r.shoshildi || (!r.togri && Date.now() - st0.shown < 1200 && st0.urinish === 1);
   if (!r.togri && !r.final && st0.urinish === 1 && !r.yakuniy) { /* 1-xato: maslahat + 2-urinish */
     st0.urinish = 2; st0.maslahat = 1; st0.x1 = r.xato_turi; FX.play('yumshoq'); FX.vibrate(30);
@@ -3865,6 +3901,7 @@ function onAnswer(b, m, st, it, st0, r) {
     if (ksc) { $('#fb').innerHTML = `<div class="hint">💡 Rasmga qara — xuddi darsdagidek:</div><div data-kh></div>`; kinoPlay($('#fb [data-kh]'), ksc.slice(0, -1).length ? ksc.slice(0, -1) : ksc, { mini: 1 }); return; }
     $('#fb').innerHTML = `<div class="hint">💡 ${esc((it.hint && it.hint.sav) || 'Yana bir marta diqqat bilan qara.')}</div>`; if (it.hint && it.hint.vis) $('#fb').insertAdjacentHTML('beforeend', ART.vis(it.hint.vis));
     return; }
+  st0.fin = 1;
   const fin = { togri: !!r.togri, togri_1: !!r.togri && st0.urinish === 1 && !r.xato_soni, javob: r.javob, xato_turi: r.togri && st0.urinish === 1 ? (r.xato_turi || null) : (st0.x1 || r.xato_turi || null), shoshildi: r.shoshildi };
   if (r.xato_soni) { st0.urinish = 1 + r.xato_soni; if (r.maslahat) st0.maslahat = 1; }
   const res = m && it.tur !== 'dars' && it.tur !== 'sora' ? m.res[m.si] : null; const { ev } = afterAnswer(b, it, st0, fin, m); if (it.tur === 'sora') soraNatija(b, m, it, fin); if (it.tur === 'xq') xqNatija(b, it, fin);
@@ -4054,7 +4091,7 @@ function xqYoz(b, it) {
   L.push(r); while (L.length > XQ_MAX) L.shift();
   A.pushLog(b.id, { t: 'xq', ts: Date.now(), bola: b.id, hodisa: 'yozildi', id: r.id, tugun: it.tugun }); return r;
 }
-const xqDue = b => (Array.isArray(b.xq) ? b.xq : []).filter(x => x.due <= A.todayKey() && A.tugunOn(b, x.it && x.it.tugun)).sort((p, q) => p.due < q.due ? -1 : p.due > q.due ? 1 : 0);
+const xqDue = b => (Array.isArray(b.xq) ? b.xq : []).filter(x => x.due <= A.todayKey() && A.tugunOn(b, x.it && x.it.tugun) && !A.damda(b, x.it && x.it.tugun)).sort((p, q) => p.due < q.due ? -1 : p.due > q.due ? 1 : 0);
 function xqItem(b, id) { const x = (b.xq || []).find(y => y.id === id); if (!x) return null; const it = JSON.parse(JSON.stringify(x.it)); it.tur = 'xq'; it.xqId = x.id; it.fan = gen.reg[it.tugun] ? gen.reg[it.tugun].fan : it.fan; it.xqKun = A.dayDiff(x.sana, A.todayKey()); it.xqBox = x.box; return it; }
 function xqNatija(b, it, fin) {
   const x = (b.xq || []).find(y => y.id === it.xqId); if (!x) return null; const T = A.todayKey(); x.n++;
@@ -4092,12 +4129,13 @@ RENDER.tanla = (el, it, b, done, st0) => {
 RENDER.yoz = (el, it, b, done, st0) => {
   const T = BJ.uz.tok(it.a), slots = T.map(() => null), up = h => h === "'" ? 'ʼ' : h;
   const draw = () => { el.innerHTML = `${it.diktant ? `<div class="note">👂 Kattalar so'zni aytadi. <details class="otatip"><summary>👁 Kattalar uchun: so'z</summary><b>${esc(it.a)}</b></details></div>` : ''}<div class="slots">${slots.map((s, i) => `<button class="slot${s != null ? ' f' : ''}" data-s="${i}">${s != null ? up(it.harflar[s]) : ''}</button>`).join('')}</div>
-    <div class="tiles">${it.harflar.map((h, i) => `<button class="tile" data-t="${i}" ${slots.includes(i) ? 'disabled' : ''}>${up(h)}</button>`).join('')}</div><button class="btn big" data-ok ${slots.includes(null) ? 'disabled' : ''}>Tekshir ✓</button>`;
+    <div class="tiles">${it.harflar.map((h, i) => `<button class="tile${h === "'" ? ' tutuq' : ''}" data-t="${i}" ${slots.includes(i) ? 'disabled' : ''}>${up(h)}</button>`).join('')}</div><button class="btn big" data-ok ${slots.includes(null) ? 'disabled' : ''}>Tekshir ✓</button>`;
     $$('[data-t]', el).forEach(t => t.onclick = () => { firstTap(st0); const j = slots.indexOf(null); if (j < 0) return; slots[j] = +t.dataset.t; FX.play('bosish'); draw(); });
     $$('[data-s]', el).forEach(s => s.onclick = () => { const i = +s.dataset.s; if (slots[i] == null) return; slots[i] = null; draw(); });
     $('[data-ok]', el).onclick = () => { const w = slots.map(i => it.harflar[i]), ok = w.join('') === T.join('');
       let x = null; if (!ok) { x = w.slice().sort().join() === T.slice().sort().join() ? 'tartib_almashdi' : T.includes("'") && !w.includes("'") ? 'tutuq_tushdi' : 'harf_adashdi'; w.forEach((h, i) => { if (h !== T[i]) $$('.slot', el)[i].classList.add('no'); }); }
-      done({ togri: ok, javob: w.join(''), xato_turi: x, el: $('.slots', el) }); };
+      done({ togri: ok, javob: w.join(''), xato_turi: x, el: $('.slots', el) });
+      if (st0.fin) $$('.slot,.tile,[data-ok]', el).forEach(z => { z.disabled = true; z.onclick = null; }); };   /* 🐞 0.11.0: yakunlangach tugmalar qulf */
   };
   draw();
 };
@@ -4114,9 +4152,11 @@ RENDER.farq = (el, it, b, done, st0) => {
   const found = new Set(); let err = 0;
   const grid = (arr, side) => `<div class="fg" style="grid-template-columns:repeat(${it.c},1fr)">${arr.map((e, i) => side === 'r' ? `<button class="fc" data-r="${i}">${e}</button>` : `<div class="fc fl" data-l="${i}">${e}</div>`).join('')}</div>`;
   el.innerHTML = `<div class="farq"><div><div class="sm mut">Chap</div>${grid(it.A, 'l')}</div><div><div class="sm mut">O'ng — farqlarni bos</div>${grid(it.B, 'r')}</div></div><div class="sm">Topildi: <b id="fn">0</b> / ${it.diff.length}</div>`;
+  /* 0.11.0: chapdagi katakni bossa — o'ngdagi juftini ko'rsatadi (solishtirishga yordam, xato hisoblanmaydi) */
+  $$('[data-l]', el).forEach(c => c.onclick = () => { const p = $(`[data-r="${c.dataset.l}"]`, el); if (!p) return; c.classList.add('juft'); p.classList.add('juft'); setTimeout(() => { c.classList.remove('juft'); p.classList.remove('juft'); }, 700); });
   $$('[data-r]', el).forEach(c => c.onclick = () => { firstTap(st0); const i = +c.dataset.r; if (found.has(i)) return;
     if (it.diff.includes(i)) { found.add(i); c.classList.add('ok'); $(`[data-l="${i}"]`, el).classList.add('ok'); FX.play('ding'); $('#fn', el).textContent = found.size; if (found.size === it.diff.length) done({ togri: true, javob: 'farq', xato_soni: err, xato_turi: err ? 'xato_bosish' : null, maslahat: st0.maslahat, yakuniy: 1, el }); }
-    else { err++; c.classList.add('no'); setTimeout(() => c.classList.remove('no'), 450); if (err === 3) { st0.maslahat = 1; const u = it.diff.find(d => !found.has(d)); const h = $(`[data-r="${u}"]`, el); h.classList.add('blink'); setTimeout(() => h.classList.remove('blink'), 1600); } } });
+    else { err++; c.classList.add('no'); setTimeout(() => c.classList.remove('no'), 450); if (err === (it.r * it.c <= 6 ? 2 : 3)) { st0.maslahat = 1; const u = it.diff.find(d => !found.has(d)); const h = $(`[data-r="${u}"]`, el); h.classList.add('blink'); setTimeout(() => h.classList.remove('blink'), 1600); } } });
 };
 /* 0.6.0 🔍 Harf ovchisi: panjaradagi hamma kerakli harflarni bos. 3 xatoda bittasi yonib-o'chadi (maslahat). */
 RENDER.ovchi = (el, it, b, done, st0) => {
@@ -4367,9 +4407,14 @@ function screenResult(b) {
 function arenaPick(b) {
   const ids = Object.keys(b.tugun).filter(id => gen.reg[id] && b.tugun[id].n > 0 && !['KASHF'].includes(id) && gen.reg[id].fan !== 'yoz' && !A.UZUN[id] && A.tugunOn(b, id));
   if (!ids.length) { const c = fan0cur(b); return { tugun: c, q: 1, tur: 'arena' }; }
-  ids.sort((x, y) => { const a = b.tugun[x], c = b.tugun[y]; return (A.sum(a.oyna) / Math.max(1, a.oyna.length)) - (A.sum(c.oyna) / Math.max(1, c.oyna.length)); });
-  const top = ids.slice(0, 5), id = top[Math.floor(Math.random() * top.length)]; return { tugun: id, q: b.tugun[id].q, tur: 'arena' };
+  /* 🧗 0.11.0: avval doim ENG YOMON 5 mavzu berilardi (tahlil: arenada 42% — bola taxmin qilib bosgan). Endi «o'sish zonasi» (45–85%) ×3,
+     kuchli (≥85%) ×1,2 — ishonch uchun, juda zaif (<45%) ×0,5 va q bir pog'ona past; dam olayotgan mavzu chiqmaydi. */
+  const L = A.damsiz(b, ids), acc = id => { const o = b.tugun[id].oyna.slice(-12); return o.length >= 4 ? A.sum(o) / o.length : 0.6; };
+  const w = L.map(id => { const a = acc(id); return a < A.TORMOZ.chegara ? 0.5 : a < 0.85 ? 3 : 1.2; });
+  let r = Math.random() * A.sum(w), i = 0; while (i < L.length - 1 && r > w[i]) { r -= w[i]; i++; }
+  const id = L[i], t = b.tugun[id]; return { tugun: id, q: acc(id) < 0.6 ? Math.max(1, (t.q || 1) - 1) : t.q, tur: 'arena' };
 }
+A.arenaPick = arenaPick;
 function screenArena(b) { CUR = { k: 'arena', b }; startSession(b, 'arena'); theme(b.dunyo); arenaNext(b); }
 function arenaNext(b, given) {
   if (!CUR || CUR.k !== 'arena') return; if (!given) { const dm = A.damHolat(b); if (dm) { endSession(b); return screenDam(b, dm); } } const it = given || A.makeItem(b, arenaPick(b)), ay = b.arenaYulduz[A.todayKey()] || 0, st0 = { shown: Date.now(), first: null, urinish: 1, maslahat: 0, ovoz: 0, lock: b.shosh ? Date.now() + 1500 : 0 };
@@ -7585,6 +7630,8 @@ if (A.yangilik) {
       xabar: () => "Mantiq o'yinida keyingi darajani ochib ko'r!" }
   });
   A.yangilik.VER_YANGI['0.10.0'] = ['sovga', 'avto', 'mantiq', 'rassom'];
+  /* 0.11.0: yangi bo'lim yo'q — 0.10.0 bo'limlaridan bola hali KIRMAGANlari qayta ko'rsatiladi (tahlil: rasm chizishni yaxshi ko'radigan bola 🎨 rassomga 2 marta kirgan) */
+  A.yangilik.VER_YANGI['0.11.0'] = ['rassom', 'mantiq', 'sovga', 'avto'];
 }
 
 /* ================= CSS ================= */
@@ -9348,6 +9395,17 @@ function tickBosh() { clearInterval(tickT); tickT = setInterval(tick, TICK); set
 document.addEventListener('visibilitychange', () => { if (!user || !SYNC || !RX.ok) return; if (document.visibilityState === 'hidden') tick(); else { logOl(2).then(n => { if (n) qaytaChiz(); }).catch(() => {}); tick(); } });
 addEventListener('online', () => { if (user) tick(); });
 /* ---------- QABUL (boshqa telefon yozganda) ---------- */
+/* 👑 0.11.0: admin (Claude «fan» buyrug'i) bola fanini masofadan o'chiradi/yoqadi — oila hujjati j.admFan = { <bid>: { <fan>: 1|0 }, ts } (q:'admin').
+   Telefon bir marta qo'llaydi (localStorage bj_af = ts) → b.fanOff → bola hujjati odatdagidek sinxronlanadi. Sabab (u 14.11): arabchani bilmaydigan bolaga arab chiqavergan,
+   o'sha oilada ota-ona sozlamani o'zgartirmagan. Ruxsat etilgan fanlar — FANLAR ro'yxati. */
+const ADM_FAN = ['mat', 'til', 'yoz', 'en', 'mant', 'ar', 'oqish', 'dunyo'];
+function admFanOl(cj) {
+  try { const a = cj && cj.admFan, af = +(localStorage.getItem('bj_af') || 0); if (!a || typeof a !== 'object' || !(+a.ts > af)) return 0; let n = 0;
+    Object.keys(a).forEach(bid => { const b = S().bolalar[bid], m = a[bid]; if (bid === 'ts' || !b || !m || typeof m !== 'object') return;
+      Object.keys(m).forEach(f => { if (!ADM_FAN.includes(f)) return; b.fanOff = b.fanOff || {}; if (m[f]) b.fanOff[f] = 1; else delete b.fanOff[f]; n++; }); });
+    localStorage.setItem('bj_af', String(+a.ts)); if (n) A.save(true); return n; } catch (e) { return 0; }
+}
+A.admFanOl = admFanOl;
 function obuna() {
   unsub.forEach(f => { try { f(); } catch (e) {} }); unsub = [];
   const { doc, collection, onSnapshot } = fb.fs, my = qid();
@@ -9356,9 +9414,9 @@ function obuna() {
     const rh = hsh(x.j); if (rh === L.sync.s.r) return;
     if (hsh(JSON.stringify(umumiy())) !== L.sync.s.h) { /* bu telefonda ham o'zgargan — o'zimiznikini yuboramiz */
       /* 0.7.6: admin (Claude «guruh» buyrug'i) qo'ygan reyting guruhi yo'qolmasin — faqat shu maydon olinadi */
-      if (x.q === 'admin') try { const cj = JSON.parse(x.j), g = cj && cj.guruh; if (g && g.kod && (S().guruh || {}).kod !== g.kod) { S().guruh = g; A.save(true); L.sync.g = {}; lsave(); guruhObuna(); } } catch (e) {}
+      if (x.q === 'admin') try { const cj = JSON.parse(x.j), g = cj && cj.guruh; if (g && g.kod && (S().guruh || {}).kod !== g.kod) { S().guruh = g; A.save(true); L.sync.g = {}; lsave(); guruhObuna(); } if (admFanOl(cj)) qaytaChiz(); } catch (e) {}
       return; }
-    try { umumiyQabul(JSON.parse(x.j), rh); qaytaChiz(); } catch (e) {} }, e => { xato = xabar(e); }));
+    try { const cj = JSON.parse(x.j); umumiyQabul(cj, rh); if (x.q === 'admin') admFanOl(cj); qaytaChiz(); } catch (e) {} }, e => { xato = xabar(e); }));
   unsub.push(onSnapshot(collection(db, 'oila', user.uid, 'bolalar'), snap => { let n = 0;
     snap.docChanges().forEach(ch => { const d = ch.doc, bid = d.id; if (d.metadata.hasPendingWrites) return;
       if (ch.type === 'removed') { if (L.sync.b[bid] && !ozgargan(bid) && S().bolalar[bid] && !faolMi(bid)) { delete L.sync.b[bid]; lsave(); A.delBola(bid); n++; } return; }
@@ -10549,7 +10607,7 @@ function start() {
   try { yvBosh(); } catch (e) { console.warn(e); }
   try { ybBosh(); } catch (e) { console.warn(e); }
   try { if (A.bulutStart) A.bulutStart(); } catch (e) { console.warn(e); }
-  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
+  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(oldVer === '0.10.0' ? "🆕 Bilimjon v" + A.VERK + ": 🧠 qiyin mavzu endi dam oladi — avval eslatma, keyin osonroq savol; 🔍 «Farqini top» va 🔤 so'z yozish tuzatildi" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
 }
 start();
 })(window);

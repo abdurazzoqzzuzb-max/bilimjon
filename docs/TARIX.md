@@ -468,3 +468,17 @@ U so'radi (08.11 03:30, «PY»): 1) zal ota-ona ruxsati bilan HAR DOIM ochilsin;
 - 15.11 tekshiruv (u: «xatolarini tekshirib, to'liq yaxshilab keyin chiqar», «beta kerak emas»): 3 bola × dushanba/shanba/yakshanba avtomatik kezish (hamma ekran, to'liq missiya, do'kon, jonivor, mantiq, tuning, ota-ona) — JS xato 0, 390 px siljish 0; mantiq 7 o'yin × hamma daraja × 3 marta — qotish yo'q.
   Tuzatildi: ⭐ sovg'a bonusi (`x_yul`, `x_tun`, hamma mashina ochilgandan keyingi qism) endi `b.sv.bonus` — do'kon/tuningga sarflanadi, `b.yulduz`/haftalik yulduz/sandiqqa kirmaydi (sovg'a o'rniga buyum tanlagan bola yutqazmasin); nomi «+N ⭐ do'kon uchun». KATTA sovg'a kechqurun tanlanmasa — `b.sv.kk` bilan 2 kun kutadi. Do'kon tablari qisqa nom (`TUR[t].q`), 380 px dan tor ekranda yuqori panel ixchamroq.
   Sinovlar: v0100 va v091 yakshanba kuni yiqilardi (missiya — final) — Playwright soati 14.11 ga qotirildi; yangi `sinov_v0100_kun.py` (yakshanba finali, bonus, kechagi sovg'a).
+
+## 0.11.0 «v11» — 09.12.2026 (beta'siz, u: «hamma bolalar tarixini yuklab, xulosa qilib, kim qayerda xato qilayotganini ko'rib, yangi versiya chiqar; beta emas»)
+- Ma'lumot: admin `tahlil 60` (artifact blob xosti proksida yopiq — log ichidagi TAHLIL-B64 ishlatildi). 3 oila, 4 bola, 3672 javob, 04.11–08.12. Ismlar bu yerga yozilmaydi.
+- Topilgan (raqamlar): (1) harf tugmali savolda yakunlangan javob qayta yuborilardi — 1-sinf bolada diktant 152 ta «xato»dan 96 tasi soxta (bir daqiqada 39 ta), maktabgacha bolada 16 ta;
+  (2) maktabgacha bola: tajvid (madd turlari) 114 urinishda 25% (taxmin darajasi), 2 xonali son tarkibi 284 urinishda 44% — eski tartib zaif mavzuni KO'PROQ berardi (fokus 50%, arena = eng yomon 5 mavzu, arab qiyin ×2);
+  (3) «Farqini top» 3 bolada ham 11–40% (o'xshash belgilar, hamma farq bir to'plamdan); (4) arab tilini bilmaydigan bolada arab hali yoqiq (ota-ona o'chirmagan);
+  (5) faollik: 2-sinf bola 5 haftada ~8 faol kun; 1 bola umuman boshlamagan; 2 oila 0.7.7/0.8.0 hujjatida (bola hujjati 0.10 maydonli).
+- Qilindi: 🐞 `onAnswer` — `st0.fin` qulfi, `RENDER.yoz` tugmalari yakunda qulf (eski main'da 8 bosish = 8 soxta yozuv, yangisida 0);
+  🧗 `TORMOZ` (core): `zaifMi`, `damda`, `damsiz`, `tormoz`, `tormozKochir` (ensurePlans'da bir marta, `b.tz`); recordAnswer'da tetik; pickNode (joriy dam → oldingi qadam, fokus/weak filtr, mant `damsiz`), dueReview, xqDue, arPick (dam 0, <45% 0,6, qiyin 1,6), arenaPick (o'sish zonasi ×3, kuchli ×1,2, zaif ×0,5 q−1), autoPlan (dam/juda zaif — fokusga emas, izoh «🧗»);
+  `makeItem` → `it.eslat` → `headHTML` «📖 Avval eslab olaylik» (DARS qoidasidan 2 qator); ✋ `darsQadam` tutuq qatori, `.tile.tutuq` katta;
+  🔍 L.4: rangli doiralar yo'q, q1–q2 farq boshqa KAT turkumidan, chap katak bosilsa juft yonadi, 2×3 da maslahat 2-xatoda;
+  👑 `admFanOl` (obuna, ikkala tarmoqda, faqat q:'admin') + admin `fan`; 🆕 `VER_YANGI['0.11.0']` = 0.10.0 bo'limlari (kirilmaganlari qayta ko'rsatiladi), toast, version.json.
+- Qoidalar o'zgarmadi (0.9.1). Arab kontentiga tegilmadi (oyisi tasdiqlaydi) — faqat tanlov og'irligi.
+- Sinov: `sinov/v0110/sinov_v0110.py` 34/34, `sinov_admin_fan.js` 6/6; eski `v0100` versiya qatori ≥ 0.10.0 ga o'zgardi.

@@ -1,12 +1,12 @@
 {
-  "ver": "0.10.0",
-  "verk": "10",
+  "ver": "0.11.0",
+  "verk": "11",
   "min": "0.8.0",
-  "sana": "2026-11-14",
+  "sana": "2026-12-09",
   "yangi": [
-    "🎁 Har bosqichdan keyin 3 ta sovg'adan birini tanla: jonivor, o'yinchoq, kiyim, mashina",
-    "🐾 Jonivoringni boq va katta qil · 🛍 do'kondan ⭐ yoki so'mga ol",
-    "🎨 Rassom: rasm chiz, misol yechib raqamli bo'ya — galereyang bor",
-    "⏱ Missiya qisqaroq: 3 bosqich, oxirida KATTA sovg'a"
+    "🧠 Qiyin mavzu endi dam oladi: avval eslatma, keyin osonroq savol — o'zing yechasan",
+    "🎯 Arena endi o'zingga mos savollar beradi — juda qiyini kamroq chiqadi",
+    "🔍 «Farqini top»: farq ko'zga tashlanadi, chapdagini bossang — juftini ko'rsatadi",
+    "🔤 So'z yozishda tugma tuzatildi, tutuq belgisi ʼ kattaroq"
   ]
 }
