@@ -29,7 +29,10 @@ try:
 
     # ================= 0. VERSIYA =================
     yang = ev("BJ.A.YANGI")
-    ok(VER == SWV == VJ['ver'] == '0.11.0' and VJ['verk'] == ev("BJ.A.VERK") == '11', f"Versiya: index {VER} = sw.js {SWV} = version.json {VJ['ver']} (v{VJ['verk']})")
+    ok(VER == SWV == VJ['ver'] and tuple(map(int, VER.split('.'))) >= (0, 11, 0) and VJ['verk'] == ev("BJ.A.VERK"), f"Versiya: index {VER} = sw.js {SWV} = version.json {VJ['ver']} (v{VJ['verk']}) ≥ 0.11.0")
+    ob = html.split('function obuna()')[1][:2500]
+    ok(0 < ob.find('admFanOl(JSON.parse(x.j))') < ob.find('const rh = hsh(x.j)') and ob.count('admFanOl(') == 1, "👑 0.11.1: admFan mazmun hashi tekshiruvidan OLDIN qo'llanadi (eski telefon hujjatni qabul qilgan bo'lsa ham)")
+    ok(VER == '0.11.0' or ev("BJ.A.yangilik.VER_YANGI[BJ.A.VER].join(',')") == 'rassom,mantiq,sovga,avto', "🆕 joriy versiya turi = 0.11.0 ro'yxati")
     ok(VJ['yangi'] == yang and 2 <= len(yang) <= 4 and all(len(x) <= 90 for x in yang), f"version.json «yangi» = A.YANGI ({len(yang)} qator, ≤ 90 belgi)")
     ok(ev("BJ.A.yangilik.VER_YANGI['0.11.0'].join(',')") == 'rassom,mantiq,sovga,avto', "🆕 0.11.0 turi: hali kirilmagan 0.10.0 bo'limlari (🎨 rassom birinchi)")
     bd = html.split('function bolaDefaults()')[1][:1500]; dfl = html.split('function defaults()')[1][:1500]

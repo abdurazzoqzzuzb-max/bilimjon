@@ -2669,7 +2669,7 @@ BJ.vis = vis;
 (function (G) {
 'use strict';
 const BJ = G.BJ, A = BJ.A = {}, gen = BJ.gen, B = BJ.bank;
-A.VER = '0.11.0';
+A.VER = '0.11.1';
 /* 🆕 Shu versiyada nima yangi — version.json «yangi» bilan bir xil (sinov tekshiradi); ota-ona panelida «🆕 Yangilik» kartasi shundan */
 A.YANGI = ["🧠 Qiyin mavzu endi dam oladi: avval eslatma, keyin osonroq savol — o'zing yechasan", "🎯 Arena endi o'zingga mos savollar beradi — juda qiyini kamroq chiqadi", "🔍 «Farqini top»: farq ko'zga tashlanadi, chapdagini bossang — juftini ko'rsatadi", "🔤 So'z yozishda tugma tuzatildi, tutuq belgisi ʼ kattaroq"];
 /* Oddiy versiya nomi (foydalanuvchi so'rovi, 05.11): 0.6.0 → «6», 0.6.1 → «6.1», 1.2.0 → «1.2». Ekranda shu ko'rinadi, ichkarida A.VER qoladi. */
@@ -7632,6 +7632,7 @@ if (A.yangilik) {
   A.yangilik.VER_YANGI['0.10.0'] = ['sovga', 'avto', 'mantiq', 'rassom'];
   /* 0.11.0: yangi bo'lim yo'q — 0.10.0 bo'limlaridan bola hali KIRMAGANlari qayta ko'rsatiladi (tahlil: rasm chizishni yaxshi ko'radigan bola 🎨 rassomga 2 marta kirgan) */
   A.yangilik.VER_YANGI['0.11.0'] = ['rassom', 'mantiq', 'sovga', 'avto'];
+  A.yangilik.VER_YANGI['0.11.1'] = A.yangilik.VER_YANGI['0.11.0'];   /* 0.11.1 — admFan tartibi tuzatildi; 0.11.0 da ko'rilganlar b.yv.old orqali qayta chiqmaydi */
 }
 
 /* ================= CSS ================= */
@@ -9410,13 +9411,15 @@ function obuna() {
   unsub.forEach(f => { try { f(); } catch (e) {} }); unsub = [];
   const { doc, collection, onSnapshot } = fb.fs, my = qid();
   unsub.push(onSnapshot(doc(db, 'oila', user.uid), d => { if (!d.exists() || d.metadata.hasPendingWrites) return; const x = d.data(); if (!x || x.q === my || typeof x.j !== 'string') return;
+    /* 👑 0.11.1: admFan — mazmun hashi tekshiruvidan OLDIN (eski 0.10 telefon shu hujjatni allaqachon qabul qilgan bo'lsa ham, yangilangach qo'llanadi; ts bilan bir marta) */
+    if (x.q === 'admin') try { if (admFanOl(JSON.parse(x.j))) qaytaChiz(); } catch (e) {}
     /* 0.6.0: vaqt (ts) solishtirilmaydi — telefon soatlari farq qilsa yangilanish yo'qolardi. Mazmun hashi: shu holat allaqachon bormi? */
     const rh = hsh(x.j); if (rh === L.sync.s.r) return;
     if (hsh(JSON.stringify(umumiy())) !== L.sync.s.h) { /* bu telefonda ham o'zgargan — o'zimiznikini yuboramiz */
       /* 0.7.6: admin (Claude «guruh» buyrug'i) qo'ygan reyting guruhi yo'qolmasin — faqat shu maydon olinadi */
-      if (x.q === 'admin') try { const cj = JSON.parse(x.j), g = cj && cj.guruh; if (g && g.kod && (S().guruh || {}).kod !== g.kod) { S().guruh = g; A.save(true); L.sync.g = {}; lsave(); guruhObuna(); } if (admFanOl(cj)) qaytaChiz(); } catch (e) {}
+      if (x.q === 'admin') try { const cj = JSON.parse(x.j), g = cj && cj.guruh; if (g && g.kod && (S().guruh || {}).kod !== g.kod) { S().guruh = g; A.save(true); L.sync.g = {}; lsave(); guruhObuna(); } } catch (e) {}
       return; }
-    try { const cj = JSON.parse(x.j); umumiyQabul(cj, rh); if (x.q === 'admin') admFanOl(cj); qaytaChiz(); } catch (e) {} }, e => { xato = xabar(e); }));
+    try { umumiyQabul(JSON.parse(x.j), rh); qaytaChiz(); } catch (e) {} }, e => { xato = xabar(e); }));
   unsub.push(onSnapshot(collection(db, 'oila', user.uid, 'bolalar'), snap => { let n = 0;
     snap.docChanges().forEach(ch => { const d = ch.doc, bid = d.id; if (d.metadata.hasPendingWrites) return;
       if (ch.type === 'removed') { if (L.sync.b[bid] && !ozgargan(bid) && S().bolalar[bid] && !faolMi(bid)) { delete L.sync.b[bid]; lsave(); A.delBola(bid); n++; } return; }
@@ -10607,7 +10610,7 @@ function start() {
   try { yvBosh(); } catch (e) { console.warn(e); }
   try { ybBosh(); } catch (e) { console.warn(e); }
   try { if (A.bulutStart) A.bulutStart(); } catch (e) { console.warn(e); }
-  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(oldVer === '0.10.0' ? "🆕 Bilimjon v" + A.VERK + ": 🧠 qiyin mavzu endi dam oladi — avval eslatma, keyin osonroq savol; 🔍 «Farqini top» va 🔤 so'z yozish tuzatildi" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
+  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.1[01]\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🧠 qiyin mavzu endi dam oladi — avval eslatma, keyin osonroq savol; 🔍 «Farqini top» va 🔤 so'z yozish tuzatildi" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
 }
 start();
 })(window);

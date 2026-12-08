@@ -482,3 +482,4 @@ U so'radi (08.11 03:30, «PY»): 1) zal ota-ona ruxsati bilan HAR DOIM ochilsin;
   👑 `admFanOl` (obuna, ikkala tarmoqda, faqat q:'admin') + admin `fan`; 🆕 `VER_YANGI['0.11.0']` = 0.10.0 bo'limlari (kirilmaganlari qayta ko'rsatiladi), toast, version.json.
 - Qoidalar o'zgarmadi (0.9.1). Arab kontentiga tegilmadi (oyisi tasdiqlaydi) — faqat tanlov og'irligi.
 - Sinov: `sinov/v0110/sinov_v0110.py` 34/34, `sinov_admin_fan.js` 6/6; eski `v0100` versiya qatori ≥ 0.10.0 ga o'zgardi.
+- 0.11.1 (09.12, o'sha kecha): `obuna` — `admFanOl` mazmun hashi (`rh === L.sync.s.r`) tekshiruvidan OLDIN. Sabab: 0.10 telefon admin yozgan hujjatni `umumiyQabul` qilib hashini saqlasa, 0.11 ga yangilangach o'sha hujjat «allaqachon bor» deb o'tkazib yuborilardi va fan o'chmasdi. Toast `/^0\.1[01]\./`. Sinov: v0110 ga tartib tekshiruvi.
