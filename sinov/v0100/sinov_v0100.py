@@ -29,7 +29,7 @@ try:
 
     # ================= 0. VERSIYA =================
     yang = ev("BJ.A.YANGI")
-    ok(VER == SWV == VJ['ver'] == '0.10.0' and VJ['verk'] == ev("BJ.A.VERK") == '10', f"Versiya: index {VER} = sw.js {SWV} = version.json {VJ['ver']} (v{VJ['verk']})")
+    ok(VER == SWV == VJ['ver'] and tuple(map(int, VER.split('.'))) >= (0, 10, 0) and VJ['verk'] == ev("BJ.A.VERK"), f"Versiya: index {VER} = sw.js {SWV} = version.json {VJ['ver']} (v{VJ['verk']}) ≥ 0.10.0")
     ok(VJ['yangi'] == yang and 2 <= len(yang) <= 4 and all(len(x) <= 90 for x in yang), f"version.json «yangi» = A.YANGI ({len(yang)} qator)")
     bd = html.split('function bolaDefaults()')[1][:1500]; dfl = html.split('function defaults()')[1][:1500]
     ok(not any(k + ':' in bd for k in ('fanOff', 'bolimOff', 'uzun', 'kjins', 'sv')) and 'fanOff' not in dfl, "Yangi maydonlar (fanOff, bolimOff, uzun, kjins, sv) bolaDefaults/defaults ga QO'SHILMAGAN")

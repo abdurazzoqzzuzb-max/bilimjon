@@ -23,6 +23,8 @@
      zaxira                         — hamma Firestore ma'lumoti → zaxira/bilimjon_YYYY-MM-DD.json.gz (Actions artifact, 90 kun)
      guruh <email1> <email2>        — ikki oilani bitta 🏆 reyting guruhiga ulash (1-oilaning guruhi; yo'q bo'lsa — yangi kod).
                                       Telefonlar o'zi oladi (ilovani yopib qayta ochish); a'zo yozuvlarini har oila telefoni o'zi yozadi.
+     fan <email> "<bola> <fan> <on|off>" — 👑 0.11.0: bola fanini masofadan yoqish/o'chirish (bola — laqab yoki id; fan: mat til yoz en mant ar oqish dunyo).
+                                      Oila hujjatiga j.admFan yoziladi (q:'admin'); telefon (0.11.0+) ochilganda o'zi qo'llaydi → b.fanOff.
      telegram [@username|+998…|-]   — egasining Telegram manzili (ilova/egasi): yangi oila ruxsat so'raganda «✈️ Telegram'da egasiga yozish»
                                       xabarni shu manzilga tayyorlaydi. Bo'sh — hozirgisini ko'rsatadi, «-» — o'chiradi. (qoidalar 0.7.7 kerak emas — Admin SDK)
 */
@@ -278,6 +280,21 @@ B.guruh = async ({ auth, db, log, A1, A2 }) => {
   log(`🏆 Reyting guruhi ${kod}${yangi ? ' (yangi)' : ''}: «${(O[0].j.oila && O[0].j.oila.nom) || u1.email}» + «${(O[1].j.oila && O[1].j.oila.nom) || u2.email}»`);
   log(`   a'zo yozuvlari hozir: ${azo.length} ta (${U.map(u => u.email + ': ' + azo.filter(a => a.uid === u.uid).length).join(', ')}) — qolganini telefonlar ilova ochilganda o'zi yozadi.`);
   log('   Telefonlarda: ilovani yopib qayta ochish → bola uyidagi 🏆 hafta reytingida va 🎮 o\'yinlar reytingida boshqa oila ko\'rinadi.');
+};
+
+/* 👑 0.11.0: bola fanini masofadan yoqish/o'chirish. A1 = oila emaili, A2 = "<bola laqabi|id> <fan> <on|off>". */
+const ADM_FAN = ['mat', 'til', 'yoz', 'en', 'mant', 'ar', 'oqish', 'dunyo'];
+B.fan = async ({ auth, db, log, A1, A2 }) => {
+  const p = String(A2 || '').trim().split(/\s+/), hol = (p.pop() || '').toLowerCase(), fan = (p.pop() || '').toLowerCase(), kim = p.join(' ').trim();
+  if (!A1 || !kim || !ADM_FAN.includes(fan) || !['on', 'off', 'yoq', 'ochir'].includes(hol)) throw new Error('Ishlatish: fan <email> "<bola laqabi|id> <' + ADM_FAN.join('|') + '> <on|off>"');
+  const u = await foydalanuvchi(auth, A1), o = await oilaOl(db, u.uid); if (!o.bor || !o.j || typeof o.j !== 'object') throw new Error(u.email + ': bulutda oila yo\'q');
+  const b = o.bolalar.find(x => x.id === kim) || o.bolalar.find(x => String(x.laqab || '').toLowerCase() === kim.toLowerCase());
+  if (!b) throw new Error(`Bola topilmadi: «${kim}». Bu oilada: ${o.bolalar.map(x => (x.laqab || '?') + ' (' + x.id + ')').join(', ') || '—'}`);
+  const off = hol === 'off' || hol === 'ochir', now = Date.now(), a = Object.assign({}, o.j.admFan || {}); delete a.ts;
+  a[b.id] = Object.assign({}, a[b.id] || {}, { [fan]: off ? 1 : 0 }); a.ts = now; o.j.admFan = a;
+  await db.doc('oila/' + u.uid).set({ j: JSON.stringify(o.j), ts: now, q: 'admin' }, { merge: true });
+  log(`👑 ${u.email} · ${b.avatar || '🙂'} ${b.laqab}: «${fan}» ${off ? "O'CHIRILDI" : 'YOQILDI'} (hozir telefonda: ${b.fanOff && b.fanOff[fan] ? "o'chiq" : 'yoqiq'}).`);
+  log(`   Telefon (0.11.0+) ilova ochilganda/qaytganda o'zi qo'llaydi. Eski versiyada — avval yangilanadi (o'zi, 20 daqiqagacha).`);
 };
 
 /* ✈️ 0.7.7: egasining Telegram manzili — ilova/egasi {tg, ts}. Ochiq repoga yozilmaydi (faqat Firestore'da). */
