@@ -132,6 +132,9 @@ body.th-orol .road{background:rgba(255,255,255,.18)}
 .slot{min-width:56px;min-height:64px;border-radius:14px;border:3px dashed var(--optline);background:rgba(255,255,255,.9);color:#172033;font-size:1.7rem;font-weight:800}.slot.f{border-style:solid;border-color:var(--acc)}.slot.no{border-color:var(--no);background:#FDECEC}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .tile{min-width:56px;min-height:60px;border-radius:14px;border:0;background:#fff;color:#172033;font-size:1.6rem;font-weight:800;box-shadow:0 5px 0 #C9D2E0}.tile:disabled{opacity:.25}
+.mrb{position:relative;width:46px;height:46px;border:2px solid #fff;border-radius:12px;padding:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);margin-right:6px;overflow:hidden;flex:0 0 auto}.mrb .mrs{width:100%;height:100%;display:block}.mrb i{position:absolute;right:1px;bottom:0;font:700 9px/1.3 system-ui;background:rgba(255,255,255,.88);border-radius:6px;padding:0 3px;font-style:normal;color:#172033}.mrb.yangi{animation:mrPop .7s ease}@keyframes mrPop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.mrbig{width:min(78vw,300px);height:auto;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.15);margin:6px auto 10px;display:block}
+.cta .btn.tezm{flex:0 0 auto;min-width:0;padding:0 14px;background:transparent;border:2px solid #FF9F1C;color:#FFB547;box-shadow:none;font-size:1rem}.cta [data-start]{flex:1 1 auto}
+.dmq{background:#EEF6FF;border-radius:10px;padding:6px 8px;margin:4px 0;color:#1F3B57}
 .tile.tutuq{font-size:2.3rem;line-height:1;background:#FFF4D6;box-shadow:0 5px 0 #E2B54A}
 .eslat{background:#EAF4FF;border:2px solid #5B9BD5;border-radius:16px;padding:10px 12px;margin:0 0 10px;font-weight:600;color:#172033;font-size:.95rem;line-height:1.45}
 .tart{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tb .badge{position:absolute;top:6px;left:8px;font-style:normal;font-size:1rem;background:var(--ok);color:#fff;border-radius:999px;min-width:24px}.tb .badge:empty{display:none}
@@ -2015,6 +2018,10 @@ const MADD = [['قَالَ', 'tabiiy'], ['يَقُولُ', 'tabiiy'], ['قِيل
   ['قُوا أَنْفُسَكُمْ', 'munfasil'], ['فِي أَنْفُسِكُمْ', 'munfasil'], ['بِمَا أُنْزِلَ', 'munfasil'], ['يَا أَيُّهَا', 'munfasil'], ['الضَّالِّينَ', 'lozim'], ['الْحَاقَّةُ', 'lozim'], ['دَابَّةٍ', 'lozim'], ['الطَّامَّةُ', 'lozim']];
 const MADDN = { tabiiy: 'Madd tabiiy — 2 harakat', muttasil: "Madd muttasil — hamza shu so'zda", munfasil: "Madd munfasil — hamza keyingi so'zda", lozim: 'Madd lozim — 6 harakat' };
 add('TJ.5', { fan: 'ar', nom: 'Tajvid: madd turlari', me: 9, gen(q, c) {
+  /* 🕌 0.12.0 bosqichma-bosqich (u 09.12 «ha»; tahlil: maktabgacha bola 4 turdan tanlashda 114 urinishda 25% — taxmin darajasi).
+     q1 — faqat tabiiy ↔ lozim (2 yoki 6 harakat), q2 — muttasil ↔ munfasil (hamza shu so'zdami/keyingisida), q3 — to'rttasi. Faqat tasdiqlangan MADD misollari. */
+  if (q <= 2) { const jt = q === 1 ? ['tabiiy', 'lozim'] : ['muttasil', 'munfasil'], d = pick(MADD.filter(x => jt.includes(x[1]))), o = opts(d[1], jt.filter(t => t !== d[1]).map(v => ({ v, x: 'tajvid_xato' })), 2).map(x => Object.assign(x, { h: MADDN[x.v] }));
+    return { sav: q === 1 ? "Necha harakat cho'ziladi: 2 mi yoki 6?" : "Hamza qayerda: shu so'zdami yoki keyingi so'zda?", vis: { k: 'arab', t: d[0] }, o, a: d[1], k: 'mq' + d[0], sig: sg('mq' + d[0], o), ex: { t: d[0] }, tushun: `${d[0]} → ${MADDN[d[1]]}` }; }
   if (q >= 2 && !c.g0 && f() < 0.2) {
     const k = pick(['tabiiy', 'lozim']), a = k === 'tabiiy' ? '2' : '6', o = opts(a, [{ v: '2', x: 'tajvid_xato' }, { v: '4', x: 'tajvid_xato' }, { v: '6', x: 'tajvid_xato' }], 3);
     return { sav: `${k === 'tabiiy' ? 'Madd tabiiy' : 'Madd lozim'} necha harakat cho'ziladi?`, o, a, k: 'mh' + k, sig: sg('mh' + k, o), ex: { s: k }, tushun: 'Madd tabiiy — 2 harakat, madd lozim — 6 harakat.' };
@@ -2669,9 +2676,9 @@ BJ.vis = vis;
 (function (G) {
 'use strict';
 const BJ = G.BJ, A = BJ.A = {}, gen = BJ.gen, B = BJ.bank;
-A.VER = '0.11.1';
+A.VER = '0.12.0';
 /* 🆕 Shu versiyada nima yangi — version.json «yangi» bilan bir xil (sinov tekshiradi); ota-ona panelida «🆕 Yangilik» kartasi shundan */
-A.YANGI = ["🧠 Qiyin mavzu endi dam oladi: avval eslatma, keyin osonroq savol — o'zing yechasan", "🎯 Arena endi o'zingga mos savollar beradi — juda qiyini kamroq chiqadi", "🔍 «Farqini top»: farq ko'zga tashlanadi, chapdagini bossang — juftini ko'rsatadi", "🔤 So'z yozishda tugma tuzatildi, tutuq belgisi ʼ kattaroq"];
+A.YANGI = ["🖼 Missiyada rasm: har to'g'ri javob rasmni bo'yaydi, oxirida galereyangga tushadi", "⚡ Vaqt kam bo'lsa — «7 daqiqa» tugmasi: qisqa missiya", "🕌 Tajvid endi qadamma-qadam: avval ikki turdan birini topasan", "✨ Ekran chiroyliroq va qulayroq"];
 /* Oddiy versiya nomi (foydalanuvchi so'rovi, 05.11): 0.6.0 → «6», 0.6.1 → «6.1», 1.2.0 → «1.2». Ekranda shu ko'rinadi, ichkarida A.VER qoladi. */
 A.VERK = (() => { const p = A.VER.split('.').map(Number); return p[0] ? p[0] + '.' + p[1] : p[1] + (p[2] ? '.' + p[2] : ''); })();
 /* ☁️ 0.8.2: yuborish belgisi (faqat oila akkaunti ulangan qurilmada): ☁️✓ yuborilgan · ⏳ yuborilyapti · 📡✕ internet yo'q (natija shu qurilmada) */
@@ -2944,32 +2951,33 @@ function kashfOfDay(b, D0) { const D = D0 || dayNo(b); const list = B.kashf; ret
 /* 0.7.0: yakshanba viktorinasi — shu haftaning mavzulari (D−6…D−1), takrorsiz */
 function haftaKashf(b) { const D = dayNo(b), ids = []; for (let j = 6; j >= 1; j--) if (D - j >= 1) { const id = kashfOfDay(b, D - j).id; if (!ids.includes(id)) ids.push(id); } return ids.length ? ids : [kashfOfDay(b).id]; }
 /* Kunlik missiya qadamlari */
-function buildMission(b) {
-  const L = gl(b.daraja), D = dayNo(b), steps = [], final = A.isSunday() && D >= 3;
+function buildMission(b, o) {
+  /* ⚡ 0.12.0 tezkor missiya (u 09.12 «ha»): ~7 daqiqa — har fan bloki ~30%, isinish/o'qish/kashfiyot/duel yo'q; kun missiyasi sifatida sanaladi (m.tez) */
+  const tz = !!(o && o.tez), L = gl(b.daraja), D = dayNo(b), steps = [], final = !tz && A.isSunday() && D >= 3;
   if (final) return buildFinal(b);
   if (kechaCharch(b)) b.qisqaKun = todayKey();
   /* 🎛 0.10.0: ota-ona o'chirgan fan missiyaga kirmaydi; uzunlik — b.uzun (qisqa 45% · o'rta 70% · to'liq), ?tez=1 da o'zgarmaydi (A.uzunSinov) */
-  const uk = A.TEZ && !A.uzunSinov ? 1 : UZUN_K[uzunOf(b)], kis = n => uk >= 1 ? n : Math.max(2, Math.round(n * uk));
+  const uk = tz ? 0.3 : A.TEZ && !A.uzunSinov ? 1 : UZUN_K[uzunOf(b)], kis = n => uk >= 1 ? n : Math.max(2, Math.round(n * uk));
   const rev = dueReview(b); const yest = Object.keys(b.tugun).filter(id => b.tugun[id].kun[addDays(todayKey(), -1)] && tugunOn(b, id));
   /* 🔁 0.9.0: aynan xato qilingan savollar (1–3–7 kun) — missiya boshida, ko'pi bilan 3 ta */
-  const xd = A.xqDue ? A.xqDue(b) : []; if (xd.length) steps.push({ k: 'xato', fan: 'xato', n: Math.min(A.TEZ ? 2 : 3, xd.length), ids: xd.slice(0, 3).map(x => x.id) });
-  if (D >= 2 && (rev.length || yest.length)) steps.push({ k: 'isinish', fan: 'isinish', n: A.TEZ ? 2 : 3 });
+  const xd = A.xqDue ? A.xqDue(b) : []; if (xd.length) steps.push({ k: 'xato', fan: 'xato', n: Math.min(A.TEZ || tz ? 2 : 3, xd.length), ids: xd.slice(0, 3).map(x => x.id) });
+  if (!tz && D >= 2 && (rev.length || yest.length)) steps.push({ k: 'isinish', fan: 'isinish', n: A.TEZ ? 2 : 3 });
   BLOK[L].filter(([fan]) => fanOn(b, fan)).forEach(([fan, min]) => {
     const fk = b.fokus === fan ? 2 : 1; /* 🎯 fokus fan — blok ikki barobar */
-    if (fan === 'mant') { const types = MANT_KUN[L][(D - 1) % MANT_KUN[L].length]; const n = A.TEZ ? types.length : types.reduce((s, id) => s + (UZUN[id] ? (L === 'g0' ? 1 : 2) : 3), 0); steps.push({ k: 'blok', fan, n: A.TEZ ? n : Math.max(types.length, kis(n * fk)), mantTypes: types, olimp: 1 }); }
+    if (fan === 'mant') { const types = MANT_KUN[L][(D - 1) % MANT_KUN[L].length].slice(0, tz ? 2 : 9); const n = A.TEZ ? types.length : types.reduce((s, id) => s + (UZUN[id] ? (L === 'g0' ? 1 : 2) : 3), 0); steps.push({ k: 'blok', fan, n: A.TEZ ? n : Math.max(types.length, kis(n * fk)), mantTypes: types, olimp: 1 }); }
     else { const cur = (b.fan[fan] || {}).cur || (BOSH[fan] && BOSH[fan][L]); const me = cur && gen.reg[cur] ? norm(b, cur) : 8; steps.push({ k: 'blok', fan, n: A.TEZ ? blokSoni(min, me, b) : Math.min(24, kis(blokSoni(min, me, b) * fk)) }); }
   });
-  if (b.dunyo === 'garaj' && (b.detal.length % 3 === 2) && fanOn(b, 'mant')) steps.push({ k: 'qayta', fan: 'mant' });
-  if (L !== 'g0' && fanOn(b, 'oqish')) steps.push({ k: 'oqish', fan: 'oqish' });
+  if (!tz && b.dunyo === 'garaj' && (b.detal.length % 3 === 2) && fanOn(b, 'mant')) steps.push({ k: 'qayta', fan: 'mant' });
+  if (!tz && L !== 'g0' && fanOn(b, 'oqish')) steps.push({ k: 'oqish', fan: 'oqish' });
   if (fanOn(b, 'ar')) {
-    if (b.arab === 'asosiy') steps.push({ k: 'duel', fan: 'ar' }); else steps.push({ k: 'blok', fan: 'ar', n: A.TEZ ? 2 : kis(blokSoni(3, 6, b) * (b.fokus === 'ar' ? 2 : 1)) });
+    if (b.arab === 'asosiy' && !tz) steps.push({ k: 'duel', fan: 'ar' }); else if (b.arab === 'asosiy') steps.push({ k: 'blok', fan: 'ar', n: A.TEZ ? 2 : 3 }); else steps.push({ k: 'blok', fan: 'ar', n: A.TEZ ? 2 : kis(blokSoni(3, 6, b) * (b.fokus === 'ar' ? 2 : 1)) });
     /* 0.4.0: arab fokusida — o'qish, yozish va tajvid aralash bloki (oyisi tasdiqlagan bo'lsa) */
-    if (b.fokus === 'ar' && b.arab === 'asosiy' && arMavjud('aralash').length) steps.push({ k: 'blok', fan: 'ar', n: A.TEZ ? 2 : kis(blokSoni(8, 9, b)), arBolim: 'aralash' });
+    if (!tz && b.fokus === 'ar' && b.arab === 'asosiy' && arMavjud('aralash').length) steps.push({ k: 'blok', fan: 'ar', n: A.TEZ ? 2 : kis(blokSoni(8, 9, b)), arBolim: 'aralash' });
   }
-  if (fanOn(b, 'dunyo')) steps.push({ k: 'kashf', fan: 'dunyo', id: kashfOfDay(b).id });
+  if (!tz && fanOn(b, 'dunyo')) steps.push({ k: 'kashf', fan: 'dunyo', id: kashfOfDay(b).id });
   if (!steps.some(x => x.k === 'blok' || x.k === 'oqish' || x.k === 'duel' || x.k === 'kashf')) steps.push({ k: 'blok', fan: 'mat', n: A.TEZ ? 2 : 6 });   /* hammasi o'chirilgan bo'lsa ham bo'sh missiya bo'lmasin */
   steps.push({ k: 'yakun', fan: 'yakun' });
-  return { sana: todayKey(), D, steps, si: 0, done: false, items: {}, res: {}, t0: Date.now(), final: false, uzun: uk < 1 ? uzunOf(b) : null };
+  return { sana: todayKey(), D, steps, si: 0, done: false, items: {}, res: {}, t0: Date.now(), final: false, uzun: tz ? 'tez' : uk < 1 ? uzunOf(b) : null, tez: tz ? 1 : 0 };
 }
 function buildFinal(b) {
   const L = gl(b.daraja), uk = A.TEZ ? 1 : UZUN_K[uzunOf(b)], steps = [{ k: 'final15', fan: 'final', n: A.TEZ ? 3 : Math.max(6, Math.round(15 * uk)) }];
@@ -3390,7 +3398,7 @@ function screenHome(b) {
   theme(b.dunyo); const t = A.agg(b), m = b.missiya, today = A.todayKey(), done = m && m.sana === today && m.done, going = m && m.sana === today && !m.done, sq = A.sandiq(b);
   app.innerHTML = `<div class="wrap kidw"><div class="top"><button class="ib av" data-tanla aria-label="Bola almashtirish">${b.avatar}</button><div class="ttl">${esc(b.laqab)}<br>${A.verBadge()}</div><span class="sp"></span><span class="pill" data-yul>⭐ ${A.sv ? A.sv.yul(b) : b.yulduz}</span><span class="pill">${sq.ic}</span><button class="ib" data-ota aria-label="Ota-ona paneli">👨‍👩‍👧</button></div>
   ${A.xarita ? A.xarita.html(b) : worldScene(b, true)}<div class="bubble">${esc(A.xarita && A.xarita.qutRoyxat(b).length ? "Tumanli bekat bor — 🛟 qutqaramizmi?" : done ? 'Bugungi missiya bajarildi! Arenada mashq qilsang ham bo\'ladi.' : going ? 'Missiya kutib turibdi — davom etamiz!' : A.isSunday() && A.dayNo(b) >= 3 ? 'Bugun yakshanba — KATTA FINAL!' : 'Salom! Bugungi missiyaga tayyormisan?')}</div><div data-eslat></div>${A.t91 ? A.t91.holatHTML(b) : ''}
-  ${done && A.q3 ? A.q3.html(b) : ''}<div class="row cta">${done ? (A.bolimOn(b, 'arena') ? `<button class="btn big alt" data-arena>⚔️ Arena</button>` : '') : `<button class="btn big" data-start>${going ? '▶ Davom etish' : A.isSunday() && A.dayNo(b) >= 3 ? '🏆 Finalni boshlash' : '🚀 Missiyani boshlash'}</button>`}</div>
+  ${done && A.q3 ? A.q3.html(b) : ''}<div class="row cta">${done ? (A.bolimOn(b, 'arena') ? `<button class="btn big alt" data-arena>⚔️ Arena</button>` : '') : `<button class="btn big" data-start>${going ? '▶ Davom etish' : A.isSunday() && A.dayNo(b) >= 3 ? '🏆 Finalni boshlash' : '🚀 Missiyani boshlash'}</button>${!going ? `<button class="btn alt tezm" data-tezm>⚡ 7 daqiqa${A.isSunday() && A.dayNo(b) >= 3 ? ' (oddiy)' : ''}</button>` : ''}`}</div>
   ${A.xarita ? A.xarita.qutTugma(b) : ''}<div class="row"><button class="btn ghost" data-mashq>📚 Mashq — fanni o'zing tanla</button></div>${A.sv ? A.sv.uyHTML(b) : ''}${A.t91 ? A.t91.tilesHTML(b) : ''}${A.daraxt && A.bolimOn(b, 'daraxt') ? A.daraxt.tugma(b) : ''}${A.bozor && A.bolimOn(b, 'bozor') ? A.bozor.uyHTML(b) : ''}${A.zal && A.bolimOn(b, 'zal') ? A.zal.tugma(b) : ''}${A.garajTugma && A.bolimOn(b, 'garaj') ? `<div class="row">${A.garajTugma(b)}</div>` : ''}${A.pul && A.bolimOn(b, 'dokon') ? A.pul.uyHTML(b) : ''}${sovgaHTML(b)}${kashfUyHTML(b)}${vazifaHTML(b)}
   <div class="stats"><div><b>⭐ ${t.yulduz}</b><span>bugun</span></div><div><b>⏱ ${Math.round(t.faol / 60)}</b><span>daqiqa</span></div><div><b>${b.detal.length}</b><span>${b.dunyo === 'orol' ? 'bezak' : 'detal'}</span></div></div>
   ${vaqtHTML(b)}${kechagi(b) ? `<div class="note kn">${esc(kechagi(b))}</div>` : ''}
@@ -3400,6 +3408,7 @@ function screenHome(b) {
   sovgaBayram(b); if (A.xarita) A.xarita.bind(b);
   $$('[data-qut]').forEach(x => x.onclick = () => go('qutqar-' + x.dataset.qut));
   const st = $('[data-start]'); if (st) st.onclick = () => go('missiya');
+  const tzm = $('[data-tezm]'); if (tzm) tzm.onclick = () => { A.tezMis = 1; go('missiya'); };   /* ⚡ 0.12.0 */
   const ar = $('[data-arena]'); if (ar) ar.onclick = () => go('arena');
   const q3b = $('[data-q3]'); if (q3b) q3b.onclick = () => go('qiyin3');
   $('[data-tanla]').onclick = () => go('tanla'); $('[data-ota]').onclick = () => go('ota');
@@ -3447,7 +3456,8 @@ const PRAISE0 = ["Zo'r! Diqqat bilan qarading.", 'Yaxshi o\'yladi miyang!', "O'y
 const pickA = a => a[Math.floor(Math.random() * a.length)];
 function screenMission(b) {
   const today = A.todayKey(); let m = b.missiya;
-  if (!m || m.sana !== today) { m = b.missiya = A.buildMission(b); if (!b.boshlandi) b.boshlandi = today; A.save(true); }
+  if (!m || m.sana !== today) { m = b.missiya = A.buildMission(b, A.tezMis ? { tez: 1 } : null); if (!b.boshlandi) b.boshlandi = today; A.save(true); }
+  A.tezMis = 0;
   if (m.done) return go('natija');
   CUR = { k: 'missiya', b, m }; startSession(b, 'missiya'); theme(b.dunyo); stepRun(b, m);
 }
@@ -3455,15 +3465,16 @@ function stepTotal(m) { return m.steps.reduce((s, x) => s + (x.n || 1), 0); }
 function stepDone(m) { let d = 0; m.steps.forEach((x, i) => { if (i < m.si) d += x.n || 1; else d += Math.min(x.n || 1, (m.res[i] || []).length); }); return d; }
 function frame(b, m, title, body) {
   const p = Math.min(1, stepDone(m) / Math.max(1, stepTotal(m))), icon = b.dunyo === 'orol' ? '🦄' : '🏎️';
-  app.innerHTML = `<div class="wrap play"><div class="top"><button class="ib" data-pause aria-label="To'xtatish">⏸</button><div class="ttl">${title}</div><span class="sp"></span><span class="pill">⭐ ${A.agg(b).yulduz}</span>${A.pul ? A.pul.pill(b) : ''}</div>
+  app.innerHTML = `<div class="wrap play"><div class="top"><button class="ib" data-pause aria-label="To'xtatish">⏸</button><div class="ttl">${title}</div><span class="sp"></span>${A.misRasm ? A.misRasm.badge(b, m) : ''}<span class="pill">⭐ ${A.agg(b).yulduz}</span>${A.pul && !(A.misRasm && A.misRasm.on(b) && !m.final) ? A.pul.pill(b) : ''}</div>
   <div class="road"><div class="rfill" style="width:${Math.round(p * 100)}%"></div><span class="rcar svgc" style="left:calc(${Math.round(p * 100)}% - 26px)">${roadHero(b)}</span><span class="rflag">${ART.icon(b.dunyo === 'orol' ? 'qasr' : 'marra', { s: 26 })}</span>${A.sv ? A.sv.yolBelgi(b, m) : ''}</div>${m.final && A.xarita ? A.xarita.devBar(b, m) : ''}<div id="stage">${body}</div></div>`;
   $('[data-pause]').onclick = () => { endSession(b); go('uy'); };
+  if (A.misRasm) A.misRasm.bind(b, m);
 }
 function stepTitle(st) { if (st.arBolim) return "🕌 Arab: o'qish · yozish · tajvid"; const F = A.FAN[st.fan]; return ({ xato: '🔁 Xatoni tuzat', isinish: '🔥 Isinish', qayta: "💥 Qayta yig'", oqish: "📖 Uch marta o'qish", duel: '⚔️ Arab dueli', kashf: '🌍 Kun kashfiyoti', final15: '🏆 Yakshanba finali', turnir: '🧠 Olimpiada turniri', viktorina: '🌍 Hafta viktorinasi', yakun: '🏁 Final poyga', sora: '🙋 Ota-ona bilan' })[st.k] || (F ? F.ic + ' ' + F.nom : st.k); }
 function stepRun(b, m) {
   if (A.sv && A.sv.bosqich(b, m, () => stepRun(b, m))) return;   /* 🎁 0.10.0: missiya 3 bosqich — har bosqich oxirida sovg'a */
   { const sq = soraNavbat(m); if (sq && (m.si >= m.steps.length || m.steps[m.si].k === 'yakun')) return soraKor(b, m, sq); }
-  if (m.si >= m.steps.length) { m.done = true; A.save(true); return go('natija'); }
+  if (m.si >= m.steps.length) { m.done = true; A.save(true); if (A.misRasm) A.misRasm.tugadi(b, m); return go('natija'); }
   const st = m.steps[m.si], res = m.res[m.si] || (m.res[m.si] = []);
   if (st.k === 'oqish') return stepOqish(b, m, st);
   if (st.k === 'kashf' && !st.oqildi) return stepKashfCard(b, m, st);
@@ -4354,7 +4365,7 @@ function bindKashfUy(b) {
 }
 function stepDuelIntro(b, m, st) {
   const sana = A.todayKey(), w = A.duelWords(sana), s = A.S(); st.sozlar = w;
-  const liga = A.bolalar().filter(x => x.arab === 'asosiy'), D = (s.duel[sana] || {});
+  const liga = A.bolalar().filter(x => x.arab === 'asosiy' && A.fanOn(x, 'ar')), D = (s.duel[sana] || {});
   if (!w.length) { frame(b, m, stepTitle(st), `<div class="card"><h2>🕌 Arab dueli</h2><p>Arab so'zlari hali tasdiqlanmagan. Oyisi yoki ustoz ota-ona panelida <b>🕌 Arab so'zlari</b> bo'limida tasdiqlasin.</p><button class="btn big" data-go>Keyingisiga ➜</button></div>`); $('[data-go]').onclick = () => { m.res[m.si] = []; m.si++; A.save(true); stepRun(b, m); }; return; }
   frame(b, m, stepTitle(st), `<div class="card duel"><h2>⚔️ Kunning ${w.length} ta so'zi</h2><p>Arabcha so'zni o'qi va rasmini top. Tez va to'g'ri — ko'proq ball!</p><div class="liga">${liga.map(x => `<div class="lg"><span>${x.avatar}</span><b>${esc(x.laqab)}</b><span>${D[x.id] ? D[x.id].ball + ' ball ✅' : '⏳'}</span></div>`).join('')}</div><button class="btn big" data-go>⚔️ Boshlash</button></div>`);
   $('[data-go]').onclick = () => { st.boshlandi = 1; A.save(); stepRun(b, m); };
@@ -6938,7 +6949,7 @@ const nomOf = id => { try { return (BJ.gen.reg[id] || {}).nom || id; } catch (e)
 const B = {
   daraxt: { ic: '🌳', nom: 'Bilim daraxti', sel: '[data-daraxt]', h: 'daraxt', kun: 3, tur: "Har mavzu — bitta barg. O'zlashtirsang, meva pishadi! Bargni bossang — shu mavzuni mashq qilasan.",
     xabar(b, k) { if (!A.daraxt) return null; const D = A.daraxt, H = D.hisob(b), ids = new Set([].concat(...H.L.map(s => s.ids)));
-      const yangi = Object.keys(b.tugun || {}).filter(id => ids.has(id) && b.tugun[id].holat === 'ozl' && b.tugun[id].ozlSana && (!k || b.tugun[id].ozlSana > k)).length;
+      const yangi = Object.keys(b.tugun || {}).filter(id => ids.has(id) && A.tugunOn(b, id) && b.tugun[id].holat === 'ozl' && b.tugun[id].ozlSana && (!k || b.tugun[id].ozlSana > k)).length;
       if (yangi) return `${yangi} ta yangi meva pishdi — ko'rib chiq!`; const q = Object.keys(b.tugun || {}).filter(id => ids.has(id) && b.tugun[id].holat === 'qiyin').length;
       return q ? `${q} ta barg sarg'ayib qoldi — ularni mashq qilsang, yana yashil bo'ladi` : `Daraxting ${H.p}% — keyingi mevani pishir!`; } },
   estafeta: { ic: '🏃', nom: 'Estafeta', sel: '[data-est]', h: 'estafeta', kun: 2, tur: "Do'stlaring bilan hafta yugurishi: har kunlik missiya — bitta bosqich. Kim qayerda — ko'rib tur!",
@@ -6951,7 +6962,7 @@ const B = {
       return min && h >= min.c ? `💵 ${P.fmt(h)} so'm yig'ding — «${esc(min.n)}» ga yetadi!` : `Hamyoningda 💵 ${P.fmt(h)} so'm — do'konga bir qarab chiq`; } },
   garaj: { ic: '🏎️', nom: 'Garaj', sel: '[data-garaj]', h: 'garaj', kun: 4, xabar: () => "Mashinangni ko'rib chiq — missiyalarda yangi detallar to'plangan" },
   mashq: { ic: '📚', nom: 'Mashq', sel: '[data-mashq]', h: 'mashq', kun: 5,
-    xabar(b) { const q = Object.keys(b.tugun || {}).filter(id => b.tugun[id].holat === 'qiyin' && BJ.gen.reg[id] && BJ.gen.reg[id].fan !== 'dunyo'); return q.length ? `«${esc(nomOf(q[0]))}» hali qiyin — Mashqda o'zing tanlab mashq qil` : "Mashqda fanni o'zing tanlaysan — sevimli faningdan boshla"; } },
+    xabar(b) { const q = Object.keys(b.tugun || {}).filter(id => b.tugun[id].holat === 'qiyin' && A.tugunOn(b, id) && !A.damda(b, id) && BJ.gen.reg[id] && BJ.gen.reg[id].fan !== 'dunyo'); return q.length ? `«${esc(nomOf(q[0]))}» hali qiyin — Mashqda o'zing tanlab mashq qil` : "Mashqda fanni o'zing tanlaysan — sevimli faningdan boshla"; } },
   zal: { ic: '🎮', nom: "O'yinlar zali", sel: '[data-zal]', h: 'zal', kun: 5, xabar: () => "O'yinlar zalida rekordingni yangilab ko'r!" },
   bozor: { ic: '🧺', nom: 'Oila bozori', sel: '[data-bozor]', h: 'bozor', kun: 6, xabar: () => "Oila bozori — uy uchun xarid qilib, pulni to'g'ri sarflashni o'rgan" },
   /* 🧩 0.9.1 */
@@ -7442,6 +7453,38 @@ let DBP = null;
 function db() { if (DBP) return DBP; DBP = new Promise((ok, no) => { try { const r = indexedDB.open('bj_rassom', 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('rasm')) d.createObjectStore('rasm', { keyPath: 'id' }).createIndex('bid', 'bid'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return DBP; }
 const tx = (m, f) => db().then(d => new Promise((ok, no) => { const t = d.transaction('rasm', m), s = t.objectStore('rasm'), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
 const rasmlar = bid => db().then(d => new Promise(ok => { const out = [], q = d.transaction('rasm').objectStore('rasm').index('bid').openCursor(IDBKeyRange.only(bid)); q.onsuccess = () => { const c = q.result; if (c) { out.push(c.value); c.continue(); } else ok(out.sort((x, y) => y.ts - x.ts)); }; q.onerror = () => ok(out); })).catch(() => []);
+
+/* 🖼 0.12.0 MISSIYA RASMI (u 09.12 «ha»: rasm chizishni yaxshi ko'radigan bolaga — har to'g'ri javob rasmning bir bo'lagini bo'yaydi).
+   Rasmlar — raqamli bo'yash to'plami (RR). Bo'lak tartibi: kichik detallar avval, fon oxirida. ~80% to'g'ri javob → rasm to'liq.
+   Missiya tugaganda rasm to'liq bo'yaladi va galereyaga tushadi (IndexedDB, tur 'missiya' — bulutga YO'Q). Yoqish: b.misRasm (bo'sh → orol dunyosida yoqiq). */
+const misRasmOn = b => !!b && (b.misRasm === true || (b.misRasm == null && b.dunyo === 'orol'));
+function misRasmM(m) { if (!m) return null; if (m.rasm == null) m.rasm = ((m.D || 1) - 1) % RR.length; return RR[m.rasm % RR.length]; }
+function misRasmTartib(M) { return M.R.map((r, i) => i).sort((a, c) => ((M.R[a][4] ? 0 : 1) - (M.R[c][4] ? 0 : 1)) || (c - a)); }   /* kichik detallar avval, fon (0, 1) oxirida */
+function misRasmSoni(m, M) {
+  if (m.done) return M.R.length;
+  let ok = 0; Object.keys(m.res || {}).forEach(k => (m.res[k] || []).forEach(x => { if (x && x.ok) ok++; }));
+  const jami = Math.max(1, m.steps.reduce((t, x) => t + (['yakun', 'kashf', 'oqish', 'duel', 'qayta'].includes(x.k) ? 0 : (x.n || 1)), 0));
+  return Math.min(M.R.length, Math.floor(M.R.length * ok / Math.max(1, jami * 0.8)));
+}
+function misRasmSVG(M, n, cls) {
+  const T = misRasmTartib(M), on = new Set(T.slice(0, n));
+  return `<svg class="${cls || ''}" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">${M.R.map((r, i) => `<path d="${r[0]}" fill="${on.has(i) ? M.P[r[1] - 1] : '#F3F5F8'}" stroke="#3A4250" stroke-width="2.2" stroke-linejoin="round"${on.has(i) ? '' : ' stroke-dasharray="0"'}/>`).join('')}${M.dekor || ''}</svg>`;
+}
+const misRasm = {
+  on: misRasmOn,
+  badge(b, m) { if (!misRasmOn(b) || !m || m.final) return ''; const M = misRasmM(m), n = misRasmSoni(m, M); return `<button class="mrb" data-mrb aria-label="Missiya rasmi: ${n} / ${M.R.length}">${misRasmSVG(M, n, 'mrs')}<i>${n}/${M.R.length}</i></button>`; },
+  bind(b, m) { const x = $('[data-mrb]'); if (!x) return; const M = misRasmM(m), n = misRasmSoni(m, M);
+    if (m.mrN != null && n > m.mrN) { x.classList.add('yangi'); try { play('ding'); } catch (e) {} } m.mrN = n;
+    x.onclick = () => sheet(`<div class="svo"><h2>🖼 ${esc(M.nom)}</h2>${misRasmSVG(M, n, 'mrbig')}<p>${n >= M.R.length ? 'Rasm tayyor!' : `Har to'g'ri javob — yangi bo'lak. Hali ${M.R.length - n} ta bo'lak qoldi.`}</p><button class="btn big" data-ok>Davom ➜</button></div>`, el => { $('[data-ok]', el).onclick = closeSheets; }); },
+  async tugadi(b, m) {
+    if (!misRasmOn(b) || !m || m.final || m.mrSaqlandi) return null; m.mrSaqlandi = 1; A.save(true);
+    const M = misRasmM(m), d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:300px;height:300px'; d.innerHTML = misRasmSVG(M, M.R.length, 'mrtmp'); document.body.appendChild(d);
+    let src = null; try { src = await svgJpg(d.firstChild); } catch (e) {} d.remove();
+    const r = src ? await rasmSaqla(b, src, 'missiya') : null; if (r) toast(`🖼 Missiya rasming («${M.nom}») galereyaga tushdi!`); return r;
+  },
+  svg: misRasmSVG, rasm: misRasmM, soni: misRasmSoni
+};
+A.misRasm = misRasm;
 async function rasmSaqla(b, src, tur) {
   const r = { id: 'r' + Date.now().toString(36) + A.rid(3), bid: b.id, ts: Date.now(), src, tur, ol: 0 };
   try { await tx('readwrite', s => s.put(r)); const L = await rasmlar(b.id); for (const x of L.slice(40)) await tx('readwrite', s => s.delete(x.id)); } catch (e) { toast('Rasm saqlanmadi (xotira to\'la?)'); return null; }
@@ -7632,7 +7675,8 @@ if (A.yangilik) {
   A.yangilik.VER_YANGI['0.10.0'] = ['sovga', 'avto', 'mantiq', 'rassom'];
   /* 0.11.0: yangi bo'lim yo'q — 0.10.0 bo'limlaridan bola hali KIRMAGANlari qayta ko'rsatiladi (tahlil: rasm chizishni yaxshi ko'radigan bola 🎨 rassomga 2 marta kirgan) */
   A.yangilik.VER_YANGI['0.11.0'] = ['rassom', 'mantiq', 'sovga', 'avto'];
-  A.yangilik.VER_YANGI['0.11.1'] = A.yangilik.VER_YANGI['0.11.0'];   /* 0.11.1 — admFan tartibi tuzatildi; 0.11.0 da ko'rilganlar b.yv.old orqali qayta chiqmaydi */
+  A.yangilik.VER_YANGI['0.11.1'] = A.yangilik.VER_YANGI['0.11.0'];
+  A.yangilik.VER_YANGI['0.12.0'] = A.yangilik.VER_YANGI['0.11.0'];   /* 0.12.0 — yangi bo'lim yo'q (missiya rasmi missiya ichida) */   /* 0.11.1 — admFan tartibi tuzatildi; 0.11.0 da ko'rilganlar b.yv.old orqali qayta chiqmaydi */
 }
 
 /* ================= CSS ================= */
@@ -8452,7 +8496,7 @@ function vkItem(V, p) {
       if (p.katta) { const kb = A.clone(kat);
         if (k % 3 === 0 || Math.random() < 0.35) { const kk = B.kashf[Math.floor(Math.random() * B.kashf.length)]; it = A.makeItem(kb, { tugun: 'KASHF', q: 3, tur: 'vikt', kashfId: kk.id, kashfSavol: Math.floor(Math.random() * 9) }); }
         else { const ids = (A.ZANJIR.mat || []).filter(id => /^M2\./.test(id) && BJ.gen.reg[id] && !A.UZUN[id]); const id = ids[Math.floor(Math.random() * ids.length)]; it = A.makeItem(kb, { tugun: id, q: 3, tur: 'vikt' }); } }
-      else { const kb = A.clone(A.bola(p.bid)); const ids = Object.keys(kb.tugun || {}).filter(id => BJ.gen.reg[id] && kb.tugun[id].n > 0 && !A.UZUN[id] && !/^(KASHF|OL|Y\d)/.test(id) && BJ.gen.reg[id].fan !== 'yoz');
+      else { const kb = A.clone(A.bola(p.bid)); const ids = Object.keys(kb.tugun || {}).filter(id => BJ.gen.reg[id] && kb.tugun[id].n > 0 && A.tugunOn(kb, id) && !A.UZUN[id] && !/^(KASHF|OL|Y\d)/.test(id) && BJ.gen.reg[id].fan !== 'yoz');
         if (ids.length && Math.random() < 0.75) { const id = ids[Math.floor(Math.random() * ids.length)]; it = A.makeItem(kb, { tugun: id, q: Math.max(1, kb.tugun[id].q || 1), tur: 'vikt' }); }
         else { const kk = B.kashf[Math.floor(Math.random() * B.kashf.length)]; it = A.makeItem(kb, { tugun: 'KASHF', q: A.qOfGrade(kb), tur: 'vikt', kashfId: kk.id, kashfSavol: Math.floor(Math.random() * 9) }); }
         it.__b = kb; }
@@ -8508,6 +8552,7 @@ function idb() {
 function idbIsh(mode, fn) { return idb().then(db => new Promise((res, rej) => { const tx = db.transaction(IDB_OS, mode), rq = fn(tx.objectStore(IDB_OS)); tx.oncomplete = () => res(rq ? rq.result : undefined); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); })); }
 const idbPut = r => idbIsh('readwrite', st => st.put(r)), idbGet = id => idbIsh('readonly', st => st.get(id)), idbDel = id => idbIsh('readwrite', st => st.delete(id));
 let REC = null, OVTIL = 'uz', OVURL = [];
+const ovArOn = b => !b || A.fanOn(b, 'ar');   /* 0.12.0: arab o'chiq bolada 🕌 Arabcha yo'q */
 function ovRoyxat(b, til, mid) { return (Array.isArray(b.ovozYoz) ? b.ovozYoz : []).filter(x => x.til === til && (!mid || x.m === mid)).sort((p, q) => p.ts - q.ts); }
 function ovSolishtir(b, til, mid) { const L = ovRoyxat(b, til, mid); if (L.length < 2) return { L }; const y = L[L.length - 1], e = L.filter(x => x.ts <= y.ts - 25 * 864e5).pop() || null; return { L, yangi: y, eski: e, birinchi: L[0] }; }
 const sozSoni = t => String(t).split(/\s+/).filter(Boolean).length;
@@ -8562,6 +8607,7 @@ async function ovIjro(id, el) {
     au.src = u; au.controls = true; if (!au.isConnected) el.parentNode.appendChild(au); await au.play().catch(() => {}); } catch (e) { toast("Ijro etib bo'lmadi"); }
 }
 function ovScreen(b, majbur) {
+  if (!ovArOn(b) && OVTIL === 'ar') OVTIL = 'uz';
   if (!majbur && REC && REC.on && $('.ovw')) return;   /* router qayta chizsa — yozish ekrani buzilmaydi; yozish boshlanganda — majbur */
   A.theme(b.dunyo); const m = ovMatn(b, OVTIL), C = ovSolishtir(b, OVTIL, m.id), W = sozSoni(m.t), tez = x => Math.round(W * 60 / Math.max(1, x.sek)), yoz = !!(REC && REC.on);
   let cmp = '';
@@ -8570,7 +8616,7 @@ function ovScreen(b, majbur) {
     <div class="note kn${f > 0 ? ' gold' : ''}">${f > 0 ? `🚀 ${f}% tezroq o'qiyapsan! O'z qulog'ing bilan eshitib ko'r.` : f < 0 ? "Bugun sekinroq — lekin aniq o'qish ham muhim. Ovozlarni eshitib solishtir." : 'Xuddi o\'sha tezlikda — eshitib solishtir!'}</div></div>`; }
   else if (C.L.length) { const kun = A.dayDiff(C.L[0].sana, T()); cmp = `<div class="card sm">📅 Birinchi yozuving: ${sana2(C.L[0].sana)} (${kun} kun oldin). Har hafta bir marta yoz — 1 oydan keyin o'sganingni eshitib, solishtirasan.</div>`; }
   app().innerHTML = `<div class="wrap kidw ovw"><div class="top"><button class="ib" data-back aria-label="Orqaga">←</button><div class="ttl">🎤 Ovozim</div></div>
-  <div class="row ovtab"><button class="btn ${OVTIL === 'uz' ? '' : 'ghost'}" data-ovt="uz" ${yoz ? 'disabled' : ''}>📖 O'zbekcha</button><button class="btn ${OVTIL === 'ar' ? '' : 'ghost'}" data-ovt="ar" ${yoz ? 'disabled' : ''}>🕌 Arabcha</button></div>
+  <div class="row ovtab"><button class="btn ${OVTIL === 'uz' ? '' : 'ghost'}" data-ovt="uz" ${yoz ? 'disabled' : ''}>📖 O'zbekcha</button>${ovArOn(b) ? `<button class="btn ${OVTIL === 'ar' ? '' : 'ghost'}" data-ovt="ar" ${yoz ? 'disabled' : ''}>🕌 Arabcha</button>` : ''}</div>
   <div class="card ovm"><div class="sm mut">O'lchov matni: ${esc(m.nom)} · ${W} so'z</div><p class="ovtx${m.ar ? ' arab' : ''}"${m.ar ? ' dir="rtl" lang="ar"' : ''}>${esc(m.t)}</p></div>
   <div class="card ovrec" data-ovst>${yoz ? `<div class="ovmic on" data-rl><span>🎤</span></div><div class="ovtm mono" data-rt>0:00</div><button class="btn big danger" data-ovstop>⏹ To'xtatish</button>`
     : `<button class="ovmic" data-ovgo aria-label="Yozishni boshlash"><span>🎤</span></button><div class="sm">Tugmani bos va matnni ovoz chiqarib o'qi. Tugatgach — ⏹.</div>`}</div>
@@ -10065,7 +10111,9 @@ function yangilikKart() {
 }
 /* 0.9.0: 🌳 daraxt foizi, 🔁 qaytadigan xato savollar, 🎯 kunning 3 qiyini — bir qator */
 function xulosa9(b) { try { const p = A.daraxt ? A.daraxt.hisob(b).p : null, xq = (b.xq || []).length, q3 = b.q3 && b.q3.sana === A.todayKey() ? b.q3 : null;
-  return `<div class="sm mut">${p != null ? `🌳 daraxt ${p}%` : ''}${xq ? ` · 🔁 qaytadigan xato savol: ${xq}` : ''}${q3 ? ` · 🎯 3 qiyin: ${q3.ok}/${q3.n}` : ''}</div>${A.t91 ? A.t91.otaQator(b) : ''}`; } catch (e) { return ''; } }
+  /* 🧗 0.12.0: dam olayotgan mavzular ota-onaga ko'rinadi (qachon qaytadi) */
+  const dm = Object.keys(b.tugun || {}).filter(id => A.damda(b, id) && A.tugunOn(b, id)).map(id => `${esc(((BJ.gen.reg || {})[id] || {}).nom || id)} (${b.tugun[id].dam.slice(8, 10)}.${b.tugun[id].dam.slice(5, 7)} dan)`);
+  return `${dm.length ? `<div class="sm dmq">🧗 Dam olyapti, keyin osonroq qaytadi: ${dm.slice(0, 4).join(', ')}${dm.length > 4 ? ` +${dm.length - 4}` : ''}</div>` : ''}<div class="sm mut">${p != null ? `🌳 daraxt ${p}%` : ''}${xq ? ` · 🔁 qaytadigan xato savol: ${xq}` : ''}${q3 ? ` · 🎯 3 qiyin: ${q3.ok}/${q3.n}` : ''}</div>${A.t91 ? A.t91.otaQator(b) : ''}`; } catch (e) { return ''; } }
 function xulosaBola(b) {
   const k = A.todayKey(), a = (b.kun || {})[k] || {}, ans = A.readLog(b.id, k).filter(e => e.t === 'ans');
   const bosh = `<div class="xsh"><span class="av">${esc(b.avatar)}</span><b>${esc(b.laqab)}</b>`;
@@ -10110,7 +10158,7 @@ function weekPanel() {
     <div class="kgrid"><div><b class="mono">${A.fmtHMS(s.faol)}</b><span>faol vaqt</span></div><div><b>${s.kunlar}/7</b><span>kun</span></div><div><b>${s.n ? s.acc1 + '%' : '—'}</b><span>aniqlik</span></div><div><b>${s.med ? (s.med / 1000).toFixed(1) + ' s' : '—'}</b><span>median</span></div><div><b>+${s.ozl.length} 🟢</b><span>o'sish</span></div><div><b>${s.wcpm ? s.wcpm[1] : '—'}</b><span>WCPM</span></div></div>
     <div class="lvl"><span class="sm">O'z darajasida (matematika): ${levelPct(b)}%</span><div class="tbar"><i style="width:${levelPct(b)}%"></i></div></div>${b.qisqaKun === A.todayKey() ? '<div class="sm">😴 Oxirgi missiyada charchadi — bugungisi 25% qisqaroq</div>' : ''}</button>`; }).join('') || '<div class="card">Hali bola yo\'q.</div>'}
   ${noms.length ? `<div class="card"><h3>🏆 Hafta nominatsiyalari (shu telefondagi bolalar)</h3>${noms.map(n => `<div class="nr">${n.ic} <b>${esc(n.nom)}</b>: ${n.bola ? esc(A.bola(n.bola).laqab) : '<span class="mut">sifat sharti bajarilmadi — summa keyingi haftaga</span>'}</div>`).join('')}<p class="sm mut">Boshqa telefonlardagi bolalar bilan solishtirish — 📲 Oila reytingi.</p></div>` : ''}
-  <div class="menu">${isAdmin() ? '<button class="btn" data-go="ota-qosh">➕ Bola qo\'shish</button>' : ''}<button class="btn" data-go="ota-sora">🙋 Bola savollari${A.soraKut && A.soraKut() ? ' 🔔 ' + A.soraKut() : ''}</button><button class="btn" data-go="ota-qiyin">📚 Bugungi qiyinlar</button><button class="btn" data-go="ota-hisobot">📊 Hafta xulosasi${A.isoWeek() === WK && new Date().getDay() % 6 === 0 ? ' 🔔' : ''}</button><button class="btn" data-go="ota-xarita">🗺️ Bolalar xaritasi</button><button class="btn" data-go="ota-sovga">🎁 Sovg'alar</button><button class="btn" data-go="ota-pul">💰 Pul va do'kon${A.pul && A.pul.kutHisob() ? ' 🔔 ' + A.pul.kutHisob() : ''}</button><button class="btn" data-go="ota-bozor">🧺 Oila bozori</button><button class="btn" data-go="ota-vazifa">📝 Uyga vazifa</button><button class="btn" data-go="ota-bulut">☁️ Oila akkaunti${A.rxBelgi ? A.rxBelgi() : ''}</button><button class="btn" data-go="ota-reyting">📲 Oila reytingi</button><button class="btn" data-go="ota-eksport">🤖 Claude uchun hafta</button><button class="btn" data-go="ota-arab">🕌 Arab so'zlari</button><button class="btn" data-go="ota-zaxira">💾 Zaxira</button><button class="btn" data-go="ota-ovoz">🔊 Savol ovozi</button><button class="btn" data-go="tanish">📖 Tanishtiruv (yangi oilaga)</button><button class="btn" data-go="ota-sozlama">⚙️ Sozlamalar</button><button class="btn ghost" data-out>🔒 Paneldan chiqish</button></div>
+  <div class="menu">${isAdmin() ? '<button class="btn" data-go="ota-qosh">➕ Bola qo\'shish</button>' : ''}<button class="btn" data-go="ota-sora">🙋 Bola savollari${A.soraKut && A.soraKut() ? ' 🔔 ' + A.soraKut() : ''}</button><button class="btn" data-go="ota-qiyin">📚 Bugungi qiyinlar</button><button class="btn" data-go="ota-hisobot">📊 Hafta xulosasi${A.isoWeek() === WK && new Date().getDay() % 6 === 0 ? ' 🔔' : ''}</button><button class="btn" data-go="ota-xarita">🗺️ Bolalar xaritasi</button><button class="btn" data-go="ota-sovga">🎁 Sovg'alar</button><button class="btn" data-go="ota-pul">💰 Pul va do'kon${A.pul && A.pul.kutHisob() ? ' 🔔 ' + A.pul.kutHisob() : ''}</button><button class="btn" data-go="ota-bozor">🧺 Oila bozori</button><button class="btn" data-go="ota-vazifa">📝 Uyga vazifa</button><button class="btn" data-go="ota-bulut">☁️ Oila akkaunti${A.rxBelgi ? A.rxBelgi() : ''}</button><button class="btn" data-go="ota-reyting">📲 Oila reytingi</button><button class="btn" data-go="ota-eksport">🤖 Claude uchun hafta</button>${A.bolalar().some(x => A.fanOn(x, 'ar')) || !A.bolalar().length ? '<button class="btn" data-go="ota-arab">🕌 Arab so\'zlari</button>' : ''}<button class="btn" data-go="ota-zaxira">💾 Zaxira</button><button class="btn" data-go="ota-ovoz">🔊 Savol ovozi</button><button class="btn" data-go="tanish">📖 Tanishtiruv (yangi oilaga)</button><button class="btn" data-go="ota-sozlama">⚙️ Sozlamalar</button><button class="btn ghost" data-out>🔒 Paneldan chiqish</button></div>
   <p class="sm mut">Versiya ${A.VERK} · ${A.storageOK ? 'xotira ✓' : '⚠️ xotiraga yozib bo\'lmadi'}</p></div>`;
   bindTop(); panelTepaBog(); $$('[data-wk]').forEach(x => x.onclick = () => { const d = +x.dataset.wk; WK = d < 0 ? A.prevWeek(WK) : A.isoWeek(A.addDays(A.weekDays(WK)[6], 1)); weekPanel(); });
   $$('[data-b]').forEach(x => x.onclick = () => A.go('ota-bola-' + x.dataset.b)); $$('[data-go]').forEach(x => x.onclick = () => A.go(x.dataset.go));
@@ -10122,9 +10170,9 @@ function svgLine(pts, h, lbl) { if (!pts.length) return '<div class="sm mut">Ma\
   return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(lbl || '')}"><line x1="20" y1="${H - 14}" x2="${W - 6}" y2="${H - 14}" class="ax"/><polyline points="${pts.map((p, i) => X(i) + ',' + Y(p.y)).join(' ')}" class="ln"/>${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.y)}" r="3" class="dt"/><text x="${X(i)}" y="${Y(p.y) - 6}" class="tv">${p.y}</text>${pts.length <= 10 ? `<text x="${X(i)}" y="${H - 2}" class="tx">${esc(p.x)}</text>` : ''}`).join('')}</svg>`; }
 function childPage(b) {
   if (!b) return A.go('ota'); WK = WK || A.isoWeek(); const s = A.weekStats(b, WK), days = s.days, L = A.gl(b.daraja);
-  const fans = Array.from(new Set(days.reduce((a, k) => a.concat(Object.keys((b.kun[k] || {}).fan || {})), []))).filter(f => f !== 'boshqa');
+  const fans = Array.from(new Set(days.reduce((a, k) => a.concat(Object.keys((b.kun[k] || {}).fan || {})), []))).filter(f => f !== 'boshqa' && (!A.FAN[f] || A.fanOn(b, f)));
   const tbl = `<div class="tw"><table class="tb"><thead><tr><th>Fan</th>${KUNLAR.map(k => `<th>${k}</th>`).join('')}<th>Jami</th></tr></thead><tbody>${fans.map(f => `<tr><td>${(A.FAN[f] || { ic: '•' }).ic} ${esc((A.FAN[f] || { nom: f }).nom)}</td>${days.map(k => `<td class="mono">${(b.kun[k] && b.kun[k].fan[f]) ? A.fmtMS(b.kun[k].fan[f]) : '·'}</td>`).join('')}<td class="mono"><b>${A.fmtMS(A.sum(days.map(k => (b.kun[k] && b.kun[k].fan[f]) || 0)))}</b></td></tr>`).join('')}<tr class="tot"><td>Faol vaqt</td>${days.map(k => `<td class="mono">${b.kun[k] ? A.fmtMS(b.kun[k].faol) : '·'}</td>`).join('')}<td class="mono"><b>${A.fmtHMS(s.faol)}</b></td></tr></tbody></table></div>`;
-  const chains = (L === 'g0' ? ['mat', 'til', 'yoz', 'en'] : ['mat', 'til', 'en']).concat(b.arab !== 'asosiy' ? ['al'] : []);
+  const chains = (L === 'g0' ? ['mat', 'til', 'yoz', 'en'] : ['mat', 'til', 'en']).filter(f => A.fanOn(b, f)).concat(b.arab !== 'asosiy' && A.fanOn(b, 'ar') ? ['al'] : []);   /* 0.12.0: o'chiq fan hisobotda ham yo'q */
   const map = chains.map(ch => { const fk = ch === 'al' ? 'ar' : ch, cur = (b.fan[fk] || {}).cur; const Z = A.ZANJIR[ch]; const st = L === 'g0' ? 0 : Math.max(0, Z.indexOf((A.BOSH[ch] || {})[L]) - 3); return `<div class="mapf"><b>${(A.FAN[fk] || {}).ic || ''} ${esc((A.FAN[fk] || { nom: ch }).nom)}</b><div class="dots">${Z.slice(st, st + 16).map(id => { const h = b.tugun[id] ? A.holatOf(b, id) : 'yangi'; return `<span class="nd${id === cur ? ' cur' : ''}" title="${esc(id + ' ' + gen.reg[id].nom)}">${A.HOLAT[h].ic}<i>${id.replace(/^(EN|AL)\./, '')}</i></span>`; }).join('')}</div>${cur ? `<div class="sm">▶ Hozir: ${esc(cur)} — ${esc(gen.reg[cur].nom)}</div>` : ''}</div>`; }).join('');
   const nodes = Object.keys(s.nodes).sort();
   const ntbl = nodes.length ? `<div class="tw"><table class="tb"><thead><tr><th>Tugun</th><th>n</th><th>Aniq</th><th>Median</th><th>Masl.</th><th>Trend</th><th></th></tr></thead><tbody>${nodes.map(id => { const n = s.nodes[id], tr = n.h1[0] >= 3 && n.h2[0] >= 3 ? A.pct(n.h2[1], n.h2[0]) - A.pct(n.h1[1], n.h1[0]) : null; return `<tr><td>${esc(id)}<br><span class="sm mut">${esc((gen.reg[id] || {}).nom || '')}</span></td><td>${n.n}</td><td>${A.pct(n.ok1, n.n)}%</td><td class="mono">${(A.median(n.ms) / 1000).toFixed(1)}s</td><td>${A.pct(n.hint, n.n)}%</td><td>${tr == null ? '·' : (tr > 0 ? '+' : '') + tr}</td><td>${A.HOLAT[A.holatOf(b, id)].ic}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="sm mut">Bu haftada javob yo\'q.</div>';
@@ -10187,6 +10235,7 @@ function childForm(b) {
   <p class="sm mut">Tavsiya: maktabgacha bolaga dam har 3–4 savolda, maktab o'quvchisiga har 6–8 savolda.</p>
   <label class="lb">Dunyo</label><select id="fw" class="inp"><option value="">Bolaning o'zi tanlaydi</option><option value="garaj" ${v.dunyo === 'garaj' ? 'selected' : ''}>🏎️ Turbo garaj</option><option value="orol" ${v.dunyo === 'orol' ? 'selected' : ''}>🦄 Pushti uchar ot oroli</option></select>
   <label class="lb">💖 Uslub (orol dunyosi uchun)</label><select id="fu" class="inp"><option value="">Standart — rang-barang</option><option value="katta" ${v.uslub === 'katta' ? 'selected' : ''}>«Katta qiz» — neon, kamroq multfilm</option></select>
+  ${A.misRasm ? `<label class="lb">🖼 Missiya rasmi (har to'g'ri javob rasmni bo'yaydi)</label><select id="fmr" class="inp"><option value="">Dunyoga qarab (orol — yoqiq)</option><option value="1" ${v.misRasm === true ? 'selected' : ''}>Yoqiq</option><option value="0" ${v.misRasm === false ? 'selected' : ''}>O'chiq</option></select>` : ''}
   ${A.sv ? `<label class="lb">👕 Sovg'adagi kiyimlar to'plami</label><select id="fkj" class="inp"><option value="">Dunyoga qarab (orol — qizlar, garaj — o'g'il bolalar)</option><option value="q" ${v.kjins === 'q' ? 'selected' : ''}>Qizlar uchun — faqat yopiq kiyimlar</option><option value="o" ${v.kjins === 'o' ? 'selected' : ''}>O'g'il bolalar uchun</option></select>
   <label class="lb">🧩 Bo'limlar — bola uy ekranida ko'radiganlari</label><div class="svchk">${A.sv.BOLIMLAR.map(([k, t]) => `<label class="chk"><input type="checkbox" data-bolim="${k}" ${A.bolimOn(v, k) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>
   <p class="sm mut">O'chirilgan bo'lim bolaning ekranidan yo'qoladi (ma'lumoti saqlanadi, keyin yoqsangiz qaytadi). «🎁 Sovg'alarim» o'chirilsa — bosqich va missiya sovg'alari ham berilmaydi.</p>` : ''}
@@ -10204,6 +10253,7 @@ function childForm(b) {
     const dar = $('#fd').value, asosiy = (dar === 'g0' ? ['mat', 'til', 'yoz', 'en', 'mant', 'ar'] : ['mat', 'til', 'en', 'mant', 'ar']).filter(f => !fOff[f]);
     if ($$('[data-fan]').length && !asosiy.length) return toast("Kamida bitta asosiy fan qoldiring (matematika, ona tili, ingliz, mantiq yoki arab)");
     const o0 = $$('[data-fan]').length ? { fanOff: fOff, bolimOff: bOff, uzun: $('#fun').value, kjins: ($('#fkj') || {}).value || '' } : { uzun: $('#fun').value };
+    if ($('#fmr')) { const mr = $('#fmr').value; o0.misRasm = mr === '1' ? true : mr === '0' ? false : null; }   /* 🖼 0.12.0 */
     const o = Object.assign(o0, { laqab, avatar: av, daraja: $('#fd').value, arab: $('#fa').value, arDaraja: +$('#fq').value || 1, fokus: $('#ff').value, kunDaq: $('#fz').value === '' ? null : +$('#fz').value, oyinHar: $('#fo').value === '' ? null : +$('#fo').value, oyinMin: $('#fp').value === '' ? null : +$('#fp').value, dunyo: $('#fw').value || null, uslub: $('#fu').value || '', kod: $('#fk').value.trim().toUpperCase(), muxlisga: $('#fm').checked });
     if (nw) { const nb = A.newBola(o); toast('✓ ' + nb.laqab + ' qo\'shildi'); } else { const ch = o.daraja !== b.daraja || o.arab !== b.arab; Object.assign(b, o); if (ch) A.initFan(b); A.save(true); toast('Saqlandi ✓'); } A.go('ota'); };
   const nm = $('[data-namuna]'); if (nm) nm.onclick = () => { NAMUNA.forEach(o => A.newBola(Object.assign({}, o))); toast('5 bola qo\'shildi — laqablarini tahrirlang'); A.go('ota'); };
@@ -10610,7 +10660,7 @@ function start() {
   try { yvBosh(); } catch (e) { console.warn(e); }
   try { ybBosh(); } catch (e) { console.warn(e); }
   try { if (A.bulutStart) A.bulutStart(); } catch (e) { console.warn(e); }
-  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.1[01]\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🧠 qiyin mavzu endi dam oladi — avval eslatma, keyin osonroq savol; 🔍 «Farqini top» va 🔤 so'z yozish tuzatildi" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
+  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.1[01]\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🖼 missiyada rasm bo'yaladi, ⚡ 7 daqiqalik missiya, 🕌 tajvid qadamma-qadam, 🧠 qiyin mavzu dam oladi" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
 }
 start();
 })(window);

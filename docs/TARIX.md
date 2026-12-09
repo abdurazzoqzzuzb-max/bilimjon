@@ -483,3 +483,12 @@ U so'radi (08.11 03:30, «PY»): 1) zal ota-ona ruxsati bilan HAR DOIM ochilsin;
 - Qoidalar o'zgarmadi (0.9.1). Arab kontentiga tegilmadi (oyisi tasdiqlaydi) — faqat tanlov og'irligi.
 - Sinov: `sinov/v0110/sinov_v0110.py` 34/34, `sinov_admin_fan.js` 6/6; eski `v0100` versiya qatori ≥ 0.10.0 ga o'zgardi.
 - 0.11.1 (09.12, o'sha kecha): `obuna` — `admFanOl` mazmun hashi (`rh === L.sync.s.r`) tekshiruvidan OLDIN. Sabab: 0.10 telefon admin yozgan hujjatni `umumiyQabul` qilib hashini saqlasa, 0.11 ga yangilangach o'sha hujjat «allaqachon bor» deb o'tkazib yuborilardi va fan o'chmasdi. Toast `/^0\.1[01]\./`. Sinov: v0110 ga tartib tekshiruvi.
+
+## 0.12.0 «v12» — 09.12.2026 (beta'siz; u: «hammasi ha; arabni butunlay olib tashla; dizayn va qulayliklar»)
+- 🕌 Arab o'chiq bola (audit skripti: 19 ekran + missiya + arena + ota panel): qoldiqlar — ota hisobotidagi alifbo zanjiri va arab daqiqalari, Ovozim «🕌 Arabcha» tab, arab ligasi, oilaviy viktorina (bola tugunlaridan savol), «unutilgan bo'lim» xabaridagi qiyin mavzu soni, ota menyusidagi «🕌 Arab so'zlari» (oilada arab yoqiq bola bo'lmasa yashirin). Ma'lumot o'chirilmaydi (qayta yoqsa qaytadi).
+- ⚡ Tez missiya: uyda «⚡ 7 daqiqa» (missiya boshlanmagan bo'lsa); `buildMission(b,{tez:1})` — bloklar ~30%, isinish/o'qish/kashfiyot/duel/qayta yig' yo'q, mantiq 2 tur, xato-savol ≤2; kun missiyasi sifatida sanaladi.
+- 🖼 Missiya rasmi (`A.misRasm`, Rassom bloki ichida): kun bo'yicha RR rasmi, bo'yalgan bo'lak = to'g'ri javoblar / (jami×0,8); tepa qatorda belgi (bosilsa katta), yangi bo'lakda «ding»; tugaganda `svgJpg` → `rasmSaqla(…,'missiya')` bir marta (`m.mrSaqlandi`). Standart: orol yoqiq, garaj o'chiq; ota-ona sozlamasi `#fmr`.
+- 🕌 TJ.5: q1 — tabiiy↔lozim (2 variant), q2 — muttasil↔munfasil, q3 — eski 4 tur. Yangi arab misoli YO'Q (faqat tasdiqlangan MADD); 2 ta yangi o'zbekcha savol matni.
+- 🧗 Ota xulosasida «Dam olyapti: <mavzu> (KK.OO dan)». ✨ Missiya tepasida rasm bo'lsa pul belgisi yashirin (sarlavha kesilardi), uyda «7 daqiqa» — chiziqli ikkinchi darajali tugma.
+- 📊 Scheduled task «Bilimjon haftalik tahlil» (yakshanba 19:35 Toshkent, auto, push) — admin `tahlil 14` → chatga hisobot, hech narsa yozmaydi.
+- Sinov: `sinov/v0120/sinov_v0120.py` 25/25.

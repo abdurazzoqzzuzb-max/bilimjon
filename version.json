@@ -1,12 +1,12 @@
 {
-  "ver": "0.11.1",
-  "verk": "11.1",
+  "ver": "0.12.0",
+  "verk": "12",
   "min": "0.8.0",
   "sana": "2026-12-09",
   "yangi": [
-    "🧠 Qiyin mavzu endi dam oladi: avval eslatma, keyin osonroq savol — o'zing yechasan",
-    "🎯 Arena endi o'zingga mos savollar beradi — juda qiyini kamroq chiqadi",
-    "🔍 «Farqini top»: farq ko'zga tashlanadi, chapdagini bossang — juftini ko'rsatadi",
-    "🔤 So'z yozishda tugma tuzatildi, tutuq belgisi ʼ kattaroq"
+    "🖼 Missiyada rasm: har to'g'ri javob rasmni bo'yaydi, oxirida galereyangga tushadi",
+    "⚡ Vaqt kam bo'lsa — «7 daqiqa» tugmasi: qisqa missiya",
+    "🕌 Tajvid endi qadamma-qadam: avval ikki turdan birini topasan",
+    "✨ Ekran chiroyliroq va qulayroq"
   ]
 }
