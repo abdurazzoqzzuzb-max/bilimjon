@@ -132,7 +132,7 @@ body.th-orol .road{background:rgba(255,255,255,.18)}
 .slot{min-width:56px;min-height:64px;border-radius:14px;border:3px dashed var(--optline);background:rgba(255,255,255,.9);color:#172033;font-size:1.7rem;font-weight:800}.slot.f{border-style:solid;border-color:var(--acc)}.slot.no{border-color:var(--no);background:#FDECEC}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .tile{min-width:56px;min-height:60px;border-radius:14px;border:0;background:#fff;color:#172033;font-size:1.6rem;font-weight:800;box-shadow:0 5px 0 #C9D2E0}.tile:disabled{opacity:.25}
-.mrb{position:relative;width:46px;height:46px;border:2px solid #fff;border-radius:12px;padding:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);margin-right:6px;overflow:hidden;flex:0 0 auto}.mrb .mrs{width:100%;height:100%;display:block}.mrb i{position:absolute;right:1px;bottom:0;font:700 9px/1.3 system-ui;background:rgba(255,255,255,.88);border-radius:6px;padding:0 3px;font-style:normal;color:#172033}.mrb.yangi{animation:mrPop .7s ease}@keyframes mrPop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.mrbig{width:min(78vw,300px);height:auto;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.15);margin:6px auto 10px;display:block}
+.mrb{display:inline-block;cursor:pointer;position:relative;width:46px;height:46px;border:2px solid #fff;border-radius:12px;padding:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);margin-right:6px;overflow:hidden;flex:0 0 auto}.mrb .mrs{width:100%;height:100%;display:block}.mrb i{position:absolute;right:1px;bottom:0;font:700 9px/1.3 system-ui;background:rgba(255,255,255,.88);border-radius:6px;padding:0 3px;font-style:normal;color:#172033}.mrb.yangi{animation:mrPop .7s ease}@keyframes mrPop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.mrbig{width:min(78vw,300px);height:auto;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.15);margin:6px auto 10px;display:block}
 .cta .btn.tezm{flex:0 0 auto;min-width:0;padding:0 14px;background:transparent;border:2px solid #FF9F1C;color:#FFB547;box-shadow:none;font-size:1rem}.cta [data-start]{flex:1 1 auto}
 .dmq{background:#EEF6FF;border-radius:10px;padding:6px 8px;margin:4px 0;color:#1F3B57}
 .tile.tutuq{font-size:2.3rem;line-height:1;background:#FFF4D6;box-shadow:0 5px 0 #E2B54A}
@@ -7472,10 +7472,10 @@ function misRasmSVG(M, n, cls) {
 }
 const misRasm = {
   on: misRasmOn,
-  badge(b, m) { if (!misRasmOn(b) || !m || m.final) return ''; const M = misRasmM(m), n = misRasmSoni(m, M); return `<button class="mrb" data-mrb aria-label="Missiya rasmi: ${n} / ${M.R.length}">${misRasmSVG(M, n, 'mrs')}<i>${n}/${M.R.length}</i></button>`; },
+  badge(b, m) { if (!misRasmOn(b) || !m || m.final) return ''; const M = misRasmM(m), n = misRasmSoni(m, M); return `<span class="mrb" data-mrb role="button" tabindex="0" aria-label="Missiya rasmi: ${n} / ${M.R.length}">${misRasmSVG(M, n, 'mrs')}<i>${n}/${M.R.length}</i></span>`; },
   bind(b, m) { const x = $('[data-mrb]'); if (!x) return; const M = misRasmM(m), n = misRasmSoni(m, M);
     if (m.mrN != null && n > m.mrN) { x.classList.add('yangi'); try { play('ding'); } catch (e) {} } m.mrN = n;
-    x.onclick = () => sheet(`<div class="svo"><h2>🖼 ${esc(M.nom)}</h2>${misRasmSVG(M, n, 'mrbig')}<p>${n >= M.R.length ? 'Rasm tayyor!' : `Har to'g'ri javob — yangi bo'lak. Hali ${M.R.length - n} ta bo'lak qoldi.`}</p><button class="btn big" data-ok>Davom ➜</button></div>`, el => { $('[data-ok]', el).onclick = closeSheets; }); },
+    x.onclick = () => sheet(`<div class="svo"><h2>🖼 ${esc(M.nom)}</h2>${misRasmSVG(M, n, 'mrbig')}<p>${n >= M.R.length ? 'Rasm tayyor!' : `Har to'g'ri javob — yangi bo'lak. Hali ${M.R.length - n} ta bo'lak qoldi.`}</p><button class="btn big" data-ok>✓ Yopish</button></div>`, el => { $('[data-ok]', el).onclick = closeSheets; }); },
   async tugadi(b, m) {
     if (!misRasmOn(b) || !m || m.final || m.mrSaqlandi) return null; m.mrSaqlandi = 1; A.save(true);
     const M = misRasmM(m), d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:300px;height:300px'; d.innerHTML = misRasmSVG(M, M.R.length, 'mrtmp'); document.body.appendChild(d);
