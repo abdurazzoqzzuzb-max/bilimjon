@@ -492,3 +492,13 @@ U so'radi (08.11 03:30, «PY»): 1) zal ota-ona ruxsati bilan HAR DOIM ochilsin;
 - 🧗 Ota xulosasida «Dam olyapti: <mavzu> (KK.OO dan)». ✨ Missiya tepasida rasm bo'lsa pul belgisi yashirin (sarlavha kesilardi), uyda «7 daqiqa» — chiziqli ikkinchi darajali tugma.
 - 📊 Scheduled task «Bilimjon haftalik tahlil» (yakshanba 19:35 Toshkent, auto, push) — admin `tahlil 14` → chatga hisobot, hech narsa yozmaydi.
 - Sinov: `sinov/v0120/sinov_v0120.py` 25/25.
+
+## 0.13.0 «v13» — 09.12.2026 (beta'siz; u: «2 4 5» + «♟ Shaxmat qirolligi» TZ v1, «bolalarimga ota-ona rejimi kerak emas — foydalanmayapmiz», «logika bilan»)
+- ♟ `A.shax` (yangi `<script>` blok, oxirgi blokdan oldin): xarita (8 bosqich, 1-tepada), `boshla(b, bosq, darvoza)` — 5 topshiriq; intro (doska, yo'llar; Rux, Fil — katta SVG dona + ovoz); 2 xatoda qonuniy kataklar yorishadi + maslahat; maktabgachada yurish kataklari doim yoritiladi.
+  Donalar — o'zimiz chizgan klassik siluet SVG (emoji emas: iOS ♟ ni emoji qiladi). Doska — haqiqiy rang (pastki chap qora), 4×4 → 5×5 → 8×8 (`lvOf` qayta o'ynash soni bilan).
+  Ota-ona rejimisiz: `rejim()` o'zi; limit 2/1 («Bugunga yetarli, Shoh bobo ertaga kutadi! 👑», «Yana bittasi» — qiziqish logi). Kattalar tasdig'i — `kattalar()`: (13–19)×(6–9) savoli (PIN emas).
+  🚲 Velosiped: 8 detal SVG, detal = darvoza + 7 kunda ≥5 o'ynagan kun (`detalTekshir`, `s.kut`), imtihon (8 detal) va «🎁 Sovg'a tayyor» — faqat kattalar savoli bilan, sana ko'rsatilmaydi. 👨 «Dadam bilan» — haftada 1 marta +5 ⭐. Har darvozada garajga 1 qism (`A.avto.qism`).
+  Kuch rejimida missiya tanaffuslarining har ikkinchisi — shaxmat (`tanaffusMi` — `m.oyinSoni % 2 === 0`). Javohir Sindarov hikoyasi (FIDE: 26.11.2025 Jahon kubogi, eng yosh va birinchi o'zbek; GM 12 yoshida — chessbase/fide tekshirildi).
+  Loglar: `t:'shax'` (hodisa: javob, missiya, darvoza, detal, ochdi, yana, charch, tanaffus, dadam, imtihon, sovga) — haftalik tahlil shu yerdan.
+- 🎒 `A.uy13`: maktabgacha — «Maktabga tayyorlik» % (harflar 40%, mat zanjiri M1.4 gacha 40%, Y0 20%) + oy bo'yicha mashq; 1–2-sinf — «Maktab haftasi» (o'quv yili haftasi → M1./M2. zanjiri, «taxminiy» deb yozilgan); 👫 jamoa haftasi — o'ynagan bolalar × 4 missiya, maqsadda har bola o'z qurilmasida +15 ⭐ bir marta (`b.jm[hafta]`).
+- Sinov: `sinov/v0130/sinov_v0130.py` 31.

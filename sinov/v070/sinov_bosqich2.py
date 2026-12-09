@@ -316,7 +316,7 @@ try:
       const b=BJ.A.bola(); const t=Z.faol(b); t.tolandi=true; t.sarf=t.byu; Z.yakun(b,t); return z.top.filter(t=>t.holat==='tugadi').length})()""")
     ok(r == 12, f"Cheklar arxivi ≤ 12 ({r})")
     # uyqu vaqti / kun chegarasi: bozor ham tekshiriladi
-    ok(ev("document.documentElement.outerHTML.includes('qutqar-|zal|bozor)/.test(h)')") and ev("document.documentElement.outerHTML.includes('zal-|bozor)/;')"), "Router: bozor kun chegarasi/uyqu tekshiruvida; bulutda faol ekran")
+    ok(ev("/qutqar-\\|zal\\|bozor(\\|shaxmat)?\\)\\/\\.test\\(h\\)/.test(document.documentElement.outerHTML)") and ev("document.documentElement.outerHTML.includes('zal-|bozor)/;')"), "Router: bozor kun chegarasi/uyqu tekshiruvida; bulutda faol ekran")
 
     ok(not [e for e in ERR if e.startswith('pageerror')], "Sahifa xatosiz (pageerror yo'q)")
     br.close()
