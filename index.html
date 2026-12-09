@@ -2688,7 +2688,7 @@ BJ.vis = vis;
 (function (G) {
 'use strict';
 const BJ = G.BJ, A = BJ.A = {}, gen = BJ.gen, B = BJ.bank;
-A.VER = '0.13.0';
+A.VER = '0.13.1';
 /* 🆕 Shu versiyada nima yangi — version.json «yangi» bilan bir xil (sinov tekshiradi); ota-ona panelida «🆕 Yangilik» kartasi shundan */
 A.YANGI = ["♟ Yangi: Shaxmat qirolligi — donalar bilan sarguzasht va Qal'a darvozasi", "🚲 Velosiped yo'li: bosqichlardan o'tib detallarni yig'", "🎒 Maktabga tayyorlik va 🏫 maktab haftasi — uy ekranida", "👫 Jamoa haftasi: birga missiya qilsangiz — hammaga +15 ⭐"];
 /* Oddiy versiya nomi (foydalanuvchi so'rovi, 05.11): 0.6.0 → «6», 0.6.1 → «6.1», 1.2.0 → «1.2». Ekranda shu ko'rinadi, ichkarida A.VER qoladi. */
@@ -10046,6 +10046,8 @@ BJ.bulut = { yukla, tick, logOl, holat: A.bulutHolat, rx: () => RX, rxList: () =
     { n: 6, nom: 'Shax: Shohni qutqar', ic: '⚠️' }, { n: 7, nom: '1 yurishda mat', ic: '🏁' }, { n: 8, nom: 'Katta jang', ic: '⚔️' }
   ];
   const TAYYOR_BOSQ = 2;   /* hozir o'ynash mumkin bo'lgan oxirgi bosqich */
+  /* 0.13.1 sur'at (TZ: «1 bosqich ≈ 1 hafta»): darvoza — bosqichda ≥2 missiya VA ≥4 xil kun o'ynalganda (kuniga 2 missiya bilan 2 kunda o'tib ketmasin) */
+  const DAR_KUN = 4, DAR_MIS = 2, bkKun = (s, n) => Object.keys((s.bk && s.bk[n]) || {}).length, darOchiq = (s, n) => (s.mis[n] || 0) >= DAR_MIS && bkKun(s, n) >= DAR_KUN;
   const DETAL = ['rama', "old g'ildirak", "orqa g'ildirak", 'rul', "o'rindiq", 'pedallar', 'zanjir', "qo'ng'iroq va chiroq"];
 
   /* ================= HOLAT ================= */
@@ -10161,7 +10163,7 @@ BJ.bulut = { yukla, tick, logOl, holat: A.bulutHolat, rx: () => RX, rxList: () =
   }
   function boshla(b, bosq, darvoza) {
     const s = st(b), B = BOSQ[bosq - 1];
-    if (!B || !B.turlar || bosq > s.bosq) return A.go('shaxmat');
+    if (!B || !B.turlar || bosq > s.bosq || (darvoza && !darOchiq(s, bosq))) return A.go('shaxmat');
     if (bugun(b) >= limitN(b) && (!A.TEZ || A.shLimitSinov)) return limitEkran(b);
     if (!darvoza && B.intro) { const kerak = B.intro.find(k => !s.intro[k]); if (kerak) return introEkran(b, kerak, () => boshla(b, bosq, darvoza)); }
     if (!s.ochdi[T()]) { s.ochdi[T()] = 1; }
@@ -10178,7 +10180,7 @@ BJ.bulut = { yukla, tick, logOl, holat: A.bulutHolat, rx: () => RX, rxList: () =
       if (darvoza) { ochildi = ok >= 4; log(b, { hodisa: 'darvoza', bosq, ok, ochildi: ochildi ? 1 : 0 });
         if (ochildi && !s.ot[bosq]) { s.ot[bosq] = 1; s.bosq = Math.max(s.bosq, bosq + 1); if (veloMi(b) && !s.detal.includes(bosq) && !s.kut.includes(bosq)) s.kut.push(bosq); if (A.avto && b.dunyo === 'garaj') try { A.avto.qism(b, 1, 'shaxmat'); } catch (e) {} }
         msg = ochildi ? M.darvozaOchildi : M.darvozaYopiq; }
-      else log(b, { hodisa: 'missiya', bosq, ok });
+      else { log(b, { hodisa: 'missiya', bosq, ok }); s.bk = s.bk && typeof s.bk === 'object' ? s.bk : {}; (s.bk[bosq] = s.bk[bosq] || {})[T()] = 1; }
       const dt = detalTekshir(b); A.save(true);
       app().innerHTML = `<div class="wrap kidw shw"><div class="card shend"><div class="shbig">${darvoza ? (ochildi ? '🏰✨' : '🏰') : '👑'}</div><h2>${darvoza ? (ochildi ? 'Darvoza ochildi!' : 'Ertaga yana!') : 'Missiya tugadi!'}</h2>
         <p>${ok} / ${jami} birinchi urinishda${yul ? ` · +${yul} ⭐` : ''}</p><p class="sm">${esc(msg)}</p>${dt ? `<p class="shdt">🚲 ${esc(M.detal)} (${dt}/8)</p>` : darvoza && ochildi && veloMi(b) && s.kut.length ? `<p class="sm">🚲 ${esc(M.detalKut)}</p>` : ''}
@@ -10199,9 +10201,9 @@ BJ.bulut = { yukla, tick, logOl, holat: A.bulutHolat, rx: () => RX, rxList: () =
     const s = st(b); A.theme && A.theme(b.dunyo); A.setCur && A.setCur({ k: 'shax', b, fan: 'shax' });
     if (!s.ochdi[T()]) { s.ochdi[T()] = 1; log(b, { hodisa: 'ochdi' }); A.save(true); }
     const dt = detalTekshir(b), lim = bugun(b) >= limitN(b);
-    const kart = BOSQ.map(B => { const ot = !!s.ot[B.n], och = B.n <= s.bosq, tay = !!B.turlar, cur = och && !ot && tay, md = s.mis[B.n] || 0;
-      return `<div class="shst${ot ? ' ot' : cur ? ' cur' : ' qulf'}"><span class="shsi">${ot ? '✅' : och && tay ? B.ic : '🔒'}</span><div><b>${B.n}. ${esc(B.nom)}</b><small>${ot ? "O'tildi" : cur ? (md >= 2 ? "🏰 Darvoza ochiq!" : `Missiya ${md}/2 — keyin darvoza`) : och && !tay ? '🔨 Tez kunda' : 'Qulf'}</small></div>
-        ${cur ? `<div class="shbt"><button class="btn${md >= 2 ? ' alt' : ''}" data-mis="${B.n}">▶ Missiya</button>${md >= 2 ? `<button class="btn big" data-dar="${B.n}">🏰 Darvoza</button>` : ''}</div>` : ot && tay ? `<button class="btn ghost sm" data-mis="${B.n}">↻</button>` : ''}</div>`; }).join('');   /* 1-bosqich tepada — joriy bosqich darrov ko'rinadi */
+    const kart = BOSQ.map(B => { const ot = !!s.ot[B.n], och = B.n <= s.bosq, tay = !!B.turlar, cur = och && !ot && tay, md = s.mis[B.n] || 0, dO = darOchiq(s, B.n), kd = bkKun(s, B.n);
+      return `<div class="shst${ot ? ' ot' : cur ? ' cur' : ' qulf'}"><span class="shsi">${ot ? '✅' : och && tay ? B.ic : '🔒'}</span><div><b>${B.n}. ${esc(B.nom)}</b><small>${ot ? "O'tildi" : cur ? (dO ? "🏰 Darvoza ochiq!" : `Sarguzasht kunlari ${Math.min(kd, DAR_KUN)}/${DAR_KUN} — keyin darvoza`) : och && !tay ? '🔨 Tez kunda' : 'Qulf'}</small></div>
+        ${cur ? `<div class="shbt"><button class="btn${dO ? ' alt' : ''}" data-mis="${B.n}">▶ Missiya</button>${dO ? `<button class="btn big" data-dar="${B.n}">🏰 Darvoza</button>` : ''}</div>` : ot && tay ? `<button class="btn ghost sm" data-mis="${B.n}">↻</button>` : ''}</div>`; }).join('');   /* 1-bosqich tepada — joriy bosqich darrov ko'rinadi */
     const wk = A.isoWeek ? A.isoWeek() : T();
     app().innerHTML = `<div class="wrap kidw shw"><div class="top"><button class="ib" data-back aria-label="Orqaga">←</button><div class="ttl">♟ Shaxmat qirolligi</div><span class="sp"></span><span class="pill">${bugun(b)}/${limitN(b)} bugun</span></div>
       ${lim ? `<div class="card shlim">👑 ${esc(M.limit)}</div>` : ''}
@@ -10308,7 +10310,7 @@ BJ.bulut = { yukla, tick, logOl, holat: A.bulutHolat, rx: () => RX, rxList: () =
   A.shax = { rangOf, topEkran, xarita, velosiped, boshla, tanaffus, tanaffusMi, rejim, veloMi, st, yurish, GEN, topshiriq, donaSVG, veloSVG, BOSQ, DETAL, M, detalTekshir, oynaKun, limitN, kattalar, matnlar: () => Object.keys(M).map(k => M[k]) };
   A.uy13 = { html: uyHTML, bind: uyBind, tayyorlik, maktabHafta, jamoa, jamoaMukofot };
   if (A.yangilik && A.yangilik.B) { A.yangilik.B.shaxmat = { ic: '♟', nom: 'Shaxmat qirolligi', sel: '[data-shgo]', h: 'shaxmat', kun: 2, tur: "Shaxmat sarguzashti: donalar bilan tanish, yulduz ter, Qal'a darvozasidan o't!", xabar: () => 'Shoh bobo seni kutyapti — shaxmat sarguzashtini davom ettir!' };
-    A.yangilik.VER_YANGI['0.13.0'] = ['shaxmat'].concat(A.yangilik.VER_YANGI['0.11.0'] || []); }
+    A.yangilik.VER_YANGI['0.13.0'] = ['shaxmat'].concat(A.yangilik.VER_YANGI['0.11.0'] || []); A.yangilik.VER_YANGI['0.13.1'] = A.yangilik.VER_YANGI['0.13.0']; }
 })(window);
 </script>
 <script>
@@ -11027,7 +11029,7 @@ function start() {
   try { yvBosh(); } catch (e) { console.warn(e); }
   try { ybBosh(); } catch (e) { console.warn(e); }
   try { if (A.bulutStart) A.bulutStart(); } catch (e) { console.warn(e); }
-  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.1[012]\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": ♟ Shaxmat qirolligi, 🚲 velosiped yo'li, 🎒 maktabga tayyorlik, 👫 jamoa haftasi — uy ekranida!" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
+  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.1[0-3]\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": ♟ Shaxmat qirolligi, 🚲 velosiped yo'li, 🎒 maktabga tayyorlik, 👫 jamoa haftasi — uy ekranida!" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
 }
 start();
 })(window);

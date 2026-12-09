@@ -70,7 +70,9 @@ try:
     P.click('[data-mis="1"]'); P.wait_for_timeout(400)
     for i in range(5): ev("window.__shYech && window.__shYech()"); P.wait_for_timeout(300)
     P.click('.shend [data-ok]'); P.wait_for_timeout(400)
-    ok(ev("!!document.querySelector('[data-dar=\"1\"]')"), "2 missiyadan keyin «🏰 Darvoza» tugmasi")
+    ok(not ev("!!document.querySelector('[data-dar=\"1\"]')") and ev("document.body.innerText.includes('Sarguzasht kunlari 1/4')"), "2 missiya, lekin 1 kun — darvoza hali yo'q (1 bosqich ≈ 1 hafta)")
+    X(AB, "(()=>{s.bk[1]=s.bk[1]||{}; for(let i=1;i<4;i++) s.bk[1][A.addDays(T,-i)]=1; A.save(true); return 1})()"); GO('shaxmat', 500)
+    ok(ev("!!document.querySelector('[data-dar=\"1\"]')"), "≥2 missiya va 4 xil kun → «🏰 Darvoza» tugmasi")
 
     # ================= 4. DARVOZA va DETAL =================
     P.click('[data-dar="1"]'); P.wait_for_timeout(400)
@@ -79,7 +81,7 @@ try:
     ok(r[0] and r[1] == 2 and r[2] == '1' and r[3] == 0, f"Darvoza 5/5 → 1-bosqich o'tildi, 2-bosqich ochildi, detal 5 kun kutadi ({r})")
     r = X(AB, "(()=>{for(let i=1;i<5;i++) s.kun[A.addDays(T,-i)]=1; const n=S.detalTekshir(b); return [n, s.detal.join(), s.kut.length]})()")
     ok(r == [1, '1', 0], f"7 kunda 5 kun o'ynagach — 1-detal (rama) berildi ({r})")
-    r = X(AB, "(()=>{const o=JSON.parse(JSON.stringify(s)); s.mis[2]=2; return 1})()")
+    r = X(AB, "(()=>{s.mis[2]=2; s.bk[2]={}; for(let i=0;i<4;i++) s.bk[2][A.addDays(T,-i)]=1; return 1})()")
     P.click('.shend [data-ok]') if ev("!!document.querySelector('.shend [data-ok]')") else None; P.wait_for_timeout(300)
     # darvozadan o'tolmaslik
     X(AB, "(()=>{s.kun[T]=0; return 1})()"); GO('shaxmat', 500)

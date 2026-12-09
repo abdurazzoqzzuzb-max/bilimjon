@@ -502,3 +502,4 @@ U so'radi (08.11 03:30, «PY»): 1) zal ota-ona ruxsati bilan HAR DOIM ochilsin;
   Loglar: `t:'shax'` (hodisa: javob, missiya, darvoza, detal, ochdi, yana, charch, tanaffus, dadam, imtihon, sovga) — haftalik tahlil shu yerdan.
 - 🎒 `A.uy13`: maktabgacha — «Maktabga tayyorlik» % (harflar 40%, mat zanjiri M1.4 gacha 40%, Y0 20%) + oy bo'yicha mashq; 1–2-sinf — «Maktab haftasi» (o'quv yili haftasi → M1./M2. zanjiri, «taxminiy» deb yozilgan); 👫 jamoa haftasi — o'ynagan bolalar × 4 missiya, maqsadda har bola o'z qurilmasida +15 ⭐ bir marta (`b.jm[hafta]`).
 - Sinov: `sinov/v0130/sinov_v0130.py` 31.
+- 0.13.1 (09.12, o'sha kuni): darvoza faqat bosqichda ≥2 missiya VA ≥4 xil kun o'ynalganda (`DAR_KUN`, `s.bk[bosq][sana]`) — kuniga 2 missiya bilan 2 kunda 2 bosqich o'tib, «tez kunda»ga urilmasin (TZ: 1 bosqich ≈ 1 hafta). Xaritada «Sarguzasht kunlari X/4».
