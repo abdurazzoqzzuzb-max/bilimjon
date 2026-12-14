@@ -140,5 +140,17 @@ const xato = async (b, x) => { try { await run(b, x); return null; } catch (e) {
   await run('telegram', { A1: '-' }); ok(!ST['ilova/egasi'], "telegram - → o'chirildi");
   ok(/Noma'lum buyruq/.test(await xato('salom') || ''), "noma'lum buyruq — xato");
   L.length = 0; await run('yordam'); ok(L.join('').includes('statistika') && L.join('').includes('qoidalar') && L.join('').includes('telegram'), 'yordam: buyruqlar ro\'yxati');
+  /* 📱 qurilma (14.12) */
+  const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+  ST['oila/UjavUID'] = { j: JSON.stringify({ oila: { nom: 'Dost oila', kod: 'KOD123' }, pin: fnv('bilimjon|1234|KOD123'), tartib: ['s1'] }), ts: Date.now(), v: '0.8.0', q: 'TELEFON1' };
+  ST['oila/UjavUID/bolalar/s1'] = { j: JSON.stringify(Object.assign(bola('s1', 'Sabo', {}), { qurilma: { id: 'KOMPYUT1', nom: 'Kompyuter', ts: 1 } })), ts: Date.now(), q: 'KOMPYUT1' };
+  L.length = 0; await run('qurilma', { A1: 'dost@test.uz' }); const qdg = L.join('\n');
+  ok(qdg.includes('TELE…') && qdg.includes('v0.8.0') && qdg.includes('egasi KOMP… «Kompyuter»'), 'qurilma: tashxis (oila yozgan qurilma, bola egasi)');
+  L.length = 0; await run('qurilma', { A1: 'dost@test.uz', A2: 'pin 1234' }); ok(L.join('').includes('ADMIN PIN bilan MOS ✅') && !L.join('').includes('1234'), 'qurilma pin: mos, PIN logda yo\'q');
+  L.length = 0; await run('qurilma', { A1: 'dost@test.uz', A2: 'pin 0000' }); ok(L.join('').includes('MOS EMAS'), 'qurilma pin: mos emas');
+  L.length = 0; await run('qurilma', { A1: 'dost@test.uz', A2: 'Sabo TELE' }); ok(L.join('').includes('tasdiq kerak') && JSON.parse(ST['oila/UjavUID/bolalar/s1'].j).qurilma.id === 'KOMPYUT1', 'qurilma biriktirish: tasdiqsiz o\'zgarmaydi');
+  await run('qurilma', { A1: 'dost@test.uz', A2: 'Sabo TELE', TASDIQ: 'HA' }); const qb = JSON.parse(ST['oila/UjavUID/bolalar/s1'].j).qurilma;
+  ok(qb.id === 'TELEFON1' && qb.ts > 1 && ST['oila/UjavUID/bolalar/s1'].q === 'admin', 'qurilma biriktirish: TELEFON1, yangi ts, q=admin');
+  ok(/topilmadi/.test(await xato('qurilma', { A1: 'dost@test.uz', A2: 'Sabo ZZZZ', TASDIQ: 'HA' }) || ''), "qurilma: noma'lum id rad");
   console.log(XATO ? `\n${XATO} ta xato` : '\nHAMMASI OK'); process.exit(XATO ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

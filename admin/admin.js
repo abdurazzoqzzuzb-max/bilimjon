@@ -25,6 +25,8 @@
                                       Telefonlar o'zi oladi (ilovani yopib qayta ochish); a'zo yozuvlarini har oila telefoni o'zi yozadi.
      fan <email> "<bola> <fan> <on|off>" — 👑 0.11.0: bola fanini masofadan yoqish/o'chirish (bola — laqab yoki id; fan: mat til yoz en mant ar oqish dunyo).
                                       Oila hujjatiga j.admFan yoziladi (q:'admin'); telefon (0.11.0+) ochilganda o'zi qo'llaydi → b.fanOff.
+     qurilma <email> ["pin <PIN>" | "<bola> <id|ochiq>"] [HA] — 📱 14.12: oila qurilmalari tashxisi; PIN bulutdagi bilan mosmi;
+                                      bolani qurilmaga biriktirish (yoki «ochiq» — birinchi ochgan qurilma oladi; TASDIQ=HA)
      telegram [@username|+998…|-]   — egasining Telegram manzili (ilova/egasi): yangi oila ruxsat so'raganda «✈️ Telegram'da egasiga yozish»
                                       xabarni shu manzilga tayyorlaydi. Bo'sh — hozirgisini ko'rsatadi, «-» — o'chiradi. (qoidalar 0.7.7 kerak emas — Admin SDK)
 */
@@ -295,6 +297,39 @@ B.fan = async ({ auth, db, log, A1, A2 }) => {
   await db.doc('oila/' + u.uid).set({ j: JSON.stringify(o.j), ts: now, q: 'admin' }, { merge: true });
   log(`👑 ${u.email} · ${b.avatar || '🙂'} ${b.laqab}: «${fan}» ${off ? "O'CHIRILDI" : 'YOQILDI'} (hozir telefonda: ${b.fanOff && b.fanOff[fan] ? "o'chiq" : 'yoqiq'}).`);
   log(`   Telefon (0.11.0+) ilova ochilganda/qaytganda o'zi qo'llaydi. Eski versiyada — avval yangilanadi (o'zi, 20 daqiqagacha).`);
+};
+
+/* 📱 14.12 (u: «telefonida 0880 PIN xato beryapti — tuzat»): oila qurilmalari tashxisi (faqat o'qiydi) va bolani qurilmaga biriktirish.
+   qurilma <email>                       — oila hujjati (yozgan qurilma, versiya), har bola: egasi-qurilma, oxirgi yozgan qurilma
+   qurilma <email> "pin <PIN>"           — PIN bulutdagi admin/ota-ona PIN bilan mosmi (PIN logga yozilmaydi)
+   qurilma <email> "<bola> <id|ochiq>" HA — bolani shu qurilmaga biriktirish (id — tashxisdagi 4+ belgi) yoki «ochiq»: birinchi ochgan qurilma oladi */
+const q4 = s => s ? String(s).slice(0, 4) + '…' : '—';
+B.qurilma = async ({ auth, db, log, A1, A2, TASDIQ }) => {
+  const u = await foydalanuvchi(auth, A1), o = await oilaOl(db, u.uid); if (!o.bor) throw new Error(u.email + ': bulutda oila yo\'q');
+  const p = String(A2 || '').trim().split(/\s+/).filter(Boolean), docs = {};
+  (await db.collection('oila/' + u.uid + '/bolalar').get()).forEach(d => { docs[d.id] = d.data() || {}; });
+  if (p[0] === 'pin') {
+    const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+    const h = fnv('bilimjon|' + (p[1] || '') + '|' + ((o.j.oila && o.j.oila.kod) || ''));
+    return log(`🔑 ${u.email}: bu PIN bulutdagi ${h === o.j.pin ? 'ADMIN PIN bilan MOS ✅' : h === o.j.pinOta ? 'ota-ona PIN bilan MOS ✅' : 'PIN bilan MOS EMAS ❌'} (ota-ona PIN ${o.j.pinOta ? 'bor' : "yo'q"})`);
+  }
+  if (p.length >= 2) {
+    const qid = p.pop(), kim = p.join(' '), b = o.bolalar.find(x => x.id === kim) || o.bolalar.find(x => String(x.laqab || '').toLowerCase() === kim.toLowerCase());
+    if (!b) throw new Error(`Bola topilmadi: «${kim}»`);
+    const ids = [o.x.q].concat(Object.values(docs).map(d => d.q), o.bolalar.map(x => x.qurilma && x.qurilma.id)).filter(x => x && x !== 'admin');
+    const tanla = qid === 'ochiq' ? null : ids.find(x => x.indexOf(qid.replace(/…$/, '')) === 0);
+    if (qid !== 'ochiq' && !tanla) throw new Error(`Qurilma topilmadi: ${qid} (tashxisdagi idlardan birini yozing)`);
+    if (TASDIQ !== 'HA') return log(`⚠️ ${b.laqab} → ${tanla ? q4(tanla) : 'ochiq'}: tasdiq kerak (TASDIQ=HA). Hozir: ${q4(b.qurilma && b.qurilma.id)} ${(b.qurilma && b.qurilma.nom) || ''}`);
+    const now = Date.now(); b.qurilma = tanla ? { id: tanla, nom: (b.qurilma && b.qurilma.id === tanla && b.qurilma.nom) || 'telefon', ts: now } : { id: '', nom: '', ts: now };
+    await db.doc('oila/' + u.uid + '/bolalar/' + b.id).set({ j: JSON.stringify(b), ts: now, q: 'admin' }, { merge: true });
+    return log(`📱 ${u.email} · ${b.avatar || '🙂'} ${b.laqab}: qurilma → ${tanla ? q4(tanla) : 'OCHIQ (birinchi ochgan qurilma oladi)'}. Telefon ilovani ochganda/qaytganda o'zi oladi.`);
+  }
+  log(`📱 ${u.email} · «${(o.j.oila && o.j.oila.nom) || '—'}»`);
+  log(`   oila hujjati: oxirgi yozgan qurilma ${q4(o.x.q)} · v${o.x.v || '?'} · ${vaqt(o.x.ts)} · PIN ${o.j.pin ? 'bor' : "yo'q"}, ota-ona PIN ${o.j.pinOta ? 'bor' : "yo'q"}`);
+  o.bolalar.forEach(b => { const d = docs[b.id] || {}, q = b.qurilma || {};
+    log(`   ${b.avatar || '🙂'} ${b.laqab}: egasi ${q4(q.id)} «${q.nom || '—'}» (${vaqt(q.ts)}) · oxirgi yozgan ${q4(d.q)} · ${vaqt(d.ts)} · oxirgi faol kun ${sana(oxirgiFaol(b))}`); });
+  const L = []; (await db.collection('oila/' + u.uid + '/log').get()).forEach(d => { const x = d.data() || {}; L.push({ id: d.id, n: (x.e || []).length, q: x.q }); });
+  L.sort((a, b) => a.id < b.id ? 1 : -1); log(`   loglar (oxirgi 5): ${L.slice(0, 5).map(x => x.id.split('_').pop() + ' ' + x.n + (x.q ? ' ' + q4(x.q) : '')).join(' · ') || '—'}`);
 };
 
 /* ✈️ 0.7.7: egasining Telegram manzili — ilova/egasi {tg, ts}. Ochiq repoga yozilmaydi (faqat Firestore'da). */
