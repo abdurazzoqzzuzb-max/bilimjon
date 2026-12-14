@@ -299,7 +299,7 @@ B.fan = async ({ auth, db, log, A1, A2 }) => {
   log(`   Telefon (0.11.0+) ilova ochilganda/qaytganda o'zi qo'llaydi. Eski versiyada — avval yangilanadi (o'zi, 20 daqiqagacha).`);
 };
 
-/* 📱 14.12 (u: «telefonida 0880 PIN xato beryapti — tuzat»): oila qurilmalari tashxisi (faqat o'qiydi) va bolani qurilmaga biriktirish.
+/* 📱 14.12 (u: «telefonda to'g'ri PIN xato beryapti — tuzat»): oila qurilmalari tashxisi (faqat o'qiydi) va bolani qurilmaga biriktirish.
    qurilma <email>                       — oila hujjati (yozgan qurilma, versiya), har bola: egasi-qurilma, oxirgi yozgan qurilma
    qurilma <email> "pin <PIN>"           — PIN bulutdagi admin/ota-ona PIN bilan mosmi (PIN logga yozilmaydi)
    qurilma <email> "<bola> <id|ochiq>" HA — bolani shu qurilmaga biriktirish (id — tashxisdagi 4+ belgi) yoki «ochiq»: birinchi ochgan qurilma oladi */

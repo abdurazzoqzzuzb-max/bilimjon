@@ -46,8 +46,8 @@ const xato = async (b, x) => { try { await run(b, x); return null; } catch (e) {
   await run('admin', { A1: 'dost2@test.uz', A2: 'ber' }); ok(USERS.find(u => u.uid === 'Ujav2UID').customClaims.admin === true, 'admin ber: custom claim');
   await run('admin', { A1: 'dost2@test.uz', A2: 'ol' }); ok(!('admin' in USERS.find(u => u.uid === 'Ujav2UID').customClaims), 'admin ol');
   ok(/6 belgi/.test(await xato('parol', { A1: 'dost@test.uz', A2: '123' }) || ''), 'parol: 6 belgidan kam — rad');
-  L.length = 0; await run('parol', { A1: 'dost@test.uz', A2: '08801991' });
-  ok(USERS.find(u => u.uid === 'UjavUID')._parol === '08801991' && !L.join('').includes('08801991'), 'parol o\'rnatildi va logga yozilmadi');
+  L.length = 0; await run('parol', { A1: 'dost@test.uz', A2: 'yangiParol7' });
+  ok(USERS.find(u => u.uid === 'UjavUID')._parol === 'yangiParol7' && !L.join('').includes('yangiParol7'), 'parol o\'rnatildi va logga yozilmadi');
   ok(/yo'q/.test(await xato('parol', { A1: 'yoq@test.uz', A2: '123456' }) || ''), "parol: yo'q email — tushunarli xato");
   await run('akkaunt', { A1: 'dost@test.uz', A2: 'ochir' }); ok(USERS.find(u => u.uid === 'UjavUID').disabled, "akkaunt ochir: o'chirib qo'yildi");
   await run('akkaunt', { A1: 'dost@test.uz', A2: 'yoq' }); ok(!USERS.find(u => u.uid === 'UjavUID').disabled, 'akkaunt yoq');
