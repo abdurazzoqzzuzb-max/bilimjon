@@ -1,12 +1,12 @@
 {
-  "ver": "0.13.1",
-  "verk": "13.1",
+  "ver": "0.13.2",
+  "verk": "13.2",
   "min": "0.8.0",
-  "sana": "2026-12-09",
+  "sana": "2026-12-14",
   "yangi": [
+    "🔑 Ota-ona PIN kodi endi har qurilmada to'g'ri tekshiriladi (telefon va kompyuter)",
     "♟ Yangi: Shaxmat qirolligi — donalar bilan sarguzasht va Qal'a darvozasi",
     "🚲 Velosiped yo'li: bosqichlardan o'tib detallarni yig'",
-    "🎒 Maktabga tayyorlik va 🏫 maktab haftasi — uy ekranida",
-    "👫 Jamoa haftasi: birga missiya qilsangiz — hammaga +15 ⭐"
+    "🎒 Maktabga tayyorlik va 🏫 maktab haftasi — uy ekranida"
   ]
 }

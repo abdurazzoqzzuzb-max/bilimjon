@@ -2688,9 +2688,9 @@ BJ.vis = vis;
 (function (G) {
 'use strict';
 const BJ = G.BJ, A = BJ.A = {}, gen = BJ.gen, B = BJ.bank;
-A.VER = '0.13.1';
+A.VER = '0.13.2';
 /* 🆕 Shu versiyada nima yangi — version.json «yangi» bilan bir xil (sinov tekshiradi); ota-ona panelida «🆕 Yangilik» kartasi shundan */
-A.YANGI = ["♟ Yangi: Shaxmat qirolligi — donalar bilan sarguzasht va Qal'a darvozasi", "🚲 Velosiped yo'li: bosqichlardan o'tib detallarni yig'", "🎒 Maktabga tayyorlik va 🏫 maktab haftasi — uy ekranida", "👫 Jamoa haftasi: birga missiya qilsangiz — hammaga +15 ⭐"];
+A.YANGI = ["🔑 Ota-ona PIN kodi endi har qurilmada to'g'ri tekshiriladi (telefon va kompyuter)", "♟ Yangi: Shaxmat qirolligi — donalar bilan sarguzasht va Qal'a darvozasi", "🚲 Velosiped yo'li: bosqichlardan o'tib detallarni yig'", "🎒 Maktabga tayyorlik va 🏫 maktab haftasi — uy ekranida"];
 /* Oddiy versiya nomi (foydalanuvchi so'rovi, 05.11): 0.6.0 → «6», 0.6.1 → «6.1», 1.2.0 → «1.2». Ekranda shu ko'rinadi, ichkarida A.VER qoladi. */
 A.VERK = (() => { const p = A.VER.split('.').map(Number); return p[0] ? p[0] + '.' + p[1] : p[1] + (p[2] ? '.' + p[2] : ''); })();
 /* ☁️ 0.8.2: yuborish belgisi (faqat oila akkaunti ulangan qurilmada): ☁️✓ yuborilgan · ⏳ yuborilyapti · 📡✕ internet yo'q (natija shu qurilmada) */
@@ -2715,6 +2715,10 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
 const pinHash = p => fnv('bilimjon|' + p + '|' + (S.oila && S.oila.kod || ''));
+/* 🔑 0.13.2 (14.12, u: «telefonda to'g'ri PIN xato beryapti — tuzat»): PIN avval shu qurilmadagi oila PIN'i bilan, mos kelmasa — bulutdagi oila PIN'i
+   (bulutdagi oila kodi bilan, A.bulutPin) bilan tekshiriladi. Qurilmaning oila holati bulutdan orqada qolsa ham bulutdagi to'g'ri PIN o'tadi; holat o'zgartirilmaydi. */
+function pinRol(v) { v = String(v == null ? '' : v).trim(); if (!v || !S) return null; const h = pinHash(v); return S.pin && h === S.pin ? 'admin' : S.pinOta && h === S.pinOta ? 'ota' : null; }
+async function pinTek(v) { v = String(v == null ? '' : v).trim(); const r = pinRol(v); if (r || !v) return r; try { return A.bulutPin ? (await A.bulutPin(v)) || null : null; } catch (e) { return null; } }
 const rid = n => Array.from({ length: n || 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 function seeded(str) { let h = parseInt(fnv(str), 16) || 1; return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
 Object.assign(A, { pad, todayKey, addDays, dayDiff, isoWeek, weekDays, prevWeek, fmtMS, fmtHMS, median, sum, clone, clamp, pct, fnv, rid, seeded });
@@ -2773,7 +2777,7 @@ function ismTuz(b) {   /* jadval funksiya ichida: load() → migrate() bu satrda
 let saveT = null;
 function save(now) { clearTimeout(saveT); const f = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); A.storageOK = true; } catch (e) { A.storageOK = false; } }; if (now) f(); else saveT = setTimeout(f, 250); }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
-A.S = () => S; A.setS = s => { S = migrate(s); save(true); }; A.save = save; A.migrate = migrate; A.KEY = KEY; A.pinHash = pinHash;
+A.S = () => S; A.setS = s => { S = migrate(s); save(true); }; A.save = save; A.migrate = migrate; A.KEY = KEY; A.pinHash = pinHash; A.pinRol = pinRol; A.pinTek = pinTek;
 /* ================= LOG (har javob, 6.1) ================= */
 const LOGP = BETA ? 'bj_beta_log_v1|' : 'bj_log_v1|';
 const logKey = (id, k) => LOGP + id + '|' + k;
@@ -3205,7 +3209,7 @@ function screenQurilma(b, h) {
   const qb = $('[data-qb]'); if (qb) qb.onclick = () => go('tanla');
   $('[data-qo]').onclick = () => sheet(`<h2>🔑 Shu qurilmaga o'tkazish</h2><p class="sm"><b>${esc(b.laqab)}</b> endi <b>${esc(qurNom(me))}</b> da o'ynaydi — «${esc(q.nom || 'eski qurilma')}» da uning o'yinlari yopiladi. Faqat ota-ona PIN kodi bilan.</p>
     <input id="qp" class="inp mono" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN"><div class="row"><button class="btn" data-ok>✅ O'tkazish</button><button class="btn ghost" data-x>Bekor</button></div>`, el => {
-    $('[data-ok]', el).onclick = () => { const s = S(), hh = A.pinHash($('#qp', el).value.trim()); if (!hh || (hh !== s.pin && !(s.pinOta && hh === s.pinOta))) return toast("PIN noto'g'ri");
+    const bt = $('[data-ok]', el); bt.onclick = async () => { if (bt.disabled) return; bt.disabled = true; const r = await A.pinTek($('#qp', el).value); bt.disabled = false; if (!r) return toast("PIN noto'g'ri");
       qurOtkaz(b); closeSheets(); toast(`✅ ${b.laqab} endi shu qurilmada o'ynaydi`); go(h); }; });
 }
 addEventListener('hashchange', render);
@@ -3372,7 +3376,7 @@ function screenDam(b, dm) {
   <button class="btn big" data-x>🏠 Uyga</button><button class="btn ghost" data-qosh>👨‍👩‍👧 Ota-ona: +10 daqiqa</button></div></div>`;
   $$('[data-x]').forEach(x => x.onclick = () => go('uy'));
   $('[data-qosh]').onclick = () => sheet(`<h2>👨‍👩‍👧 +10 daqiqa</h2><p class="sm">Faqat ota-ona PIN kodi bilan. Ehtiyot bo'ling: charchagan bola o'rganmaydi — faqat bosadi.</p><input id="dp" class="inp mono" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN"><div class="row"><button class="btn" data-ok>Ruxsat berish</button><button class="btn ghost" data-x>Bekor</button></div>`,
-    el => { $('[data-ok]', el).onclick = () => { const s = A.S(), hh = A.pinHash($('#dp', el).value.trim()); if (hh !== s.pin && !(s.pinOta && hh === s.pinOta)) return toast("PIN noto'g'ri"); A.damQosh(b, dm.sabab); closeSheets(); toast('✅ +10 daqiqa'); render(); }; });
+    el => { const bt = $('[data-ok]', el); bt.onclick = async () => { if (bt.disabled) return; bt.disabled = true; const r = await A.pinTek($('#dp', el).value); bt.disabled = false; if (!r) return toast("PIN noto'g'ri"); A.damQosh(b, dm.sabab); closeSheets(); toast('✅ +10 daqiqa'); render(); }; });
 }
 function vaqtHTML(b) { const L = A.kunLimit(b); if (!L) return ''; const dm = A.damHolat(b), q = Math.max(0, Math.ceil(A.qolganSek(b) / 60));
   return `<div class="note kn">${dm ? (dm.sabab === 'uyqu' ? '🌙 Uxlash vaqti — ertaga davom etamiz!' : '😴 Bugungi vaqt tugadi — ertaga yana!') : `⏳ Bugun yana <b>${q}</b> daqiqa`}</div>`; }
@@ -5181,7 +5185,7 @@ function ruxsatSheet(b) {
   <div class="row"><button class="btn" data-ok>✅ Ruxsat berish</button><button class="btn ghost" data-x>Bekor</button></div>`, el => {
     let d = RUXSAT[0];
     $$('[data-d]', el).forEach(x => x.onclick = () => { d = +x.dataset.d; $$('[data-d]', el).forEach(y => y.classList.toggle('on', y === x)); });
-    $('[data-ok]', el).onclick = () => { const s = A.S(), hh = A.pinHash($('#zp', el).value.trim()); if (!hh || (hh !== s.pin && !(s.pinOta && hh === s.pinOta))) return toast("PIN noto'g'ri");
+    const bt = $('[data-ok]', el); bt.onclick = async () => { if (bt.disabled) return; bt.disabled = true; const r = await A.pinTek($('#zp', el).value); bt.disabled = false; if (!r) return toast("PIN noto'g'ri");
       const z = st(b), k = today(); z.ruxsat = z.ruxsat || {}; z.ruxsat[k] = (z.ruxsat[k] || 0) + d; Object.keys(z.ruxsat).forEach(x => { if (x < A.addDays(k, -14)) delete z.ruxsat[x]; });
       A.pushLog(b.id, { t: 'zal', ts: Date.now(), bola: b.id, hodisa: 'ruxsat', daq: d }); A.save(true); A.closeSheets(); FX.play('ding'); toast(`✅ O'yinlar zali ochildi: +${d} daqiqa`); A.go('zal'); };
   });
@@ -7672,7 +7676,7 @@ function galKor(b, r) {
 function pinSor(ok) {
   const s = S(); if (!s.pin) return ok();
   sheet(`<h2>👨‍👩‍👧 Ota-ona PIN</h2><input id="svpin" class="inp mono" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"><div class="row"><button class="btn big" data-ok>OK</button><button class="btn ghost" data-x>Bekor</button></div>`, el => {
-    const f = () => { const v = $('#svpin', el).value.trim(), h = A.pinHash(v); if (h === s.pin || (s.pinOta && h === s.pinOta)) { closeSheets(); ok(); } else toast("PIN noto'g'ri"); };
+    let band = false; const f = async () => { if (band) return; band = true; const r = await A.pinTek($('#svpin', el).value); band = false; if (r) { closeSheets(); ok(); } else toast("PIN noto'g'ri"); };
     $('[data-ok]', el).onclick = f; const pi = $('#svpin', el); pi.addEventListener('input', () => { if (pi.value.length === 4) f(); }); pi.addEventListener('keyup', e => { if (e.key === 'Enter') f(); }); setTimeout(() => { const i = $('#svpin', el); if (i) i.focus(); }, 50);
   });
 }
@@ -8473,7 +8477,7 @@ function vkKirish() {
   if (vkOchiq()) return A.go('viktorina');
   sheet(`<h2>👨‍👩‍👧 Oilaviy viktorina</h2><p>Dam olish kunlari — shanba va yakshanba ochiladi: butun oila bitta telefonda navbatma-navbat savol yechadi.</p><p class="sm">Bugun ochish — ota-ona PIN kodi bilan.</p>
   <input id="vkp" class="inp mono" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN"><div class="row"><button class="btn" data-ok>🔑 Bugun ochish</button><button class="btn ghost" data-x>Keyinroq</button></div>`, el => {
-    $('[data-ok]', el).onclick = () => { const s = S(), hh = A.pinHash($('#vkp', el).value.trim()); if (!hh || (hh !== s.pin && !(s.pinOta && hh === s.pinOta))) return toast("PIN noto'g'ri"); s.viktOchiq = T(); A.save(true); closeSheets(); A.go('viktorina'); };
+    const bt = $('[data-ok]', el); bt.onclick = async () => { if (bt.disabled) return; bt.disabled = true; const r = await A.pinTek($('#vkp', el).value); bt.disabled = false; if (!r) return toast("PIN noto'g'ri"); const s = S(); s.viktOchiq = T(); A.save(true); closeSheets(); A.go('viktorina'); };
   });
 }
 const glN = b => +String(A.gl(b.daraja)).slice(1) || 0;
@@ -9950,7 +9954,17 @@ A.guruhBind = function (redraw) {
 A.bulutStart = function () { if (L && L.uid) yukla().catch(() => {}); };
 A.adminMi = () => !!(user && adminTelMi());
 A.oilaHolatOl = async () => (user && adminTelMi() && fb) ? oilalarOl() : null;   /* 👑 0.8.2: ota-ona panelidagi «Oilalar holati» uchun */
-A.bulutUlangan = () => !!(L && L.uid);   /* 📱 0.8.0: bitta bola — bitta qurilma qulfi faqat akkaunt ulangan oilada */
+A.bulutUlangan = () => !!(L && L.uid);
+/* 🔑 0.13.2: bulutdagi oila PIN'i bilan tekshirish (A.pinTek — shu qurilmadagi PIN mos kelmaganda). 'admin' | 'ota' | null; 8 s dan keyin — null */
+A.bulutPin = async v => {
+  if (!SYNC || !L || !L.uid) return null;
+  try { await Promise.race([yukla(), new Promise((_, r) => setTimeout(() => r(new Error('vaqt')), 8000))]); } catch (e) { return null; }
+  if (!user || !db) return null;
+  const { doc, getDoc } = fb.fs, d = await Promise.race([getDoc(doc(db, 'oila', user.uid)), new Promise((_, r) => setTimeout(() => r(new Error('vaqt')), 8000))]);
+  if (!d || !d.exists()) return null; let j = null; try { j = JSON.parse(d.data().j); } catch (e) { return null; } if (!j) return null;
+  const h = A.fnv('bilimjon|' + String(v).trim() + '|' + ((j.oila && j.oila.kod) || ''));
+  return j.pin && h === j.pin ? 'admin' : j.pinOta && h === j.pinOta ? 'ota' : null;
+};   /* 📱 0.8.0: bitta bola — bitta qurilma qulfi faqat akkaunt ulangan oilada */
 /* 📡 0.8.1: bulutga yuborilmagan natija bormi (oila yoki bola holati oxirgi yuborilgandan farq qiladi) — eslatma tasmasi uchun */
 A.yuborHolat = () => { let bor = false; const ul = !!(L && L.uid) && !!SYNC;
   try { if (ul && L.sync && L.sync.s) bor = hsh(JSON.stringify(umumiy())) !== L.sync.s.h || Object.keys(S().bolalar).some(bid => ozgargan(bid)); } catch (e) {}
@@ -10310,7 +10324,7 @@ BJ.bulut = { yukla, tick, logOl, holat: A.bulutHolat, rx: () => RX, rxList: () =
   A.shax = { rangOf, topEkran, xarita, velosiped, boshla, tanaffus, tanaffusMi, rejim, veloMi, st, yurish, GEN, topshiriq, donaSVG, veloSVG, BOSQ, DETAL, M, detalTekshir, oynaKun, limitN, kattalar, matnlar: () => Object.keys(M).map(k => M[k]) };
   A.uy13 = { html: uyHTML, bind: uyBind, tayyorlik, maktabHafta, jamoa, jamoaMukofot };
   if (A.yangilik && A.yangilik.B) { A.yangilik.B.shaxmat = { ic: '♟', nom: 'Shaxmat qirolligi', sel: '[data-shgo]', h: 'shaxmat', kun: 2, tur: "Shaxmat sarguzashti: donalar bilan tanish, yulduz ter, Qal'a darvozasidan o't!", xabar: () => 'Shoh bobo seni kutyapti — shaxmat sarguzashtini davom ettir!' };
-    A.yangilik.VER_YANGI['0.13.0'] = ['shaxmat'].concat(A.yangilik.VER_YANGI['0.11.0'] || []); A.yangilik.VER_YANGI['0.13.1'] = A.yangilik.VER_YANGI['0.13.0']; }
+    A.yangilik.VER_YANGI['0.13.0'] = ['shaxmat'].concat(A.yangilik.VER_YANGI['0.11.0'] || []); A.yangilik.VER_YANGI['0.13.1'] = A.yangilik.VER_YANGI['0.13.0']; A.yangilik.VER_YANGI['0.13.2'] = A.yangilik.VER_YANGI['0.13.0']; }
 })(window);
 </script>
 <script>
@@ -10361,8 +10375,9 @@ function pinScreen(h) {
   app.innerHTML = `<div class="wrap"><div class="top"><button class="ib" data-back aria-label="Orqaga">←</button><div class="ttl">👨‍👩‍👧 Ota-ona paneli</div></div><div class="card pinc"><h2>PIN kodni kiriting</h2><div class="pind mono" id="pd">○ ○ ○ ○</div>
   <div class="pinpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(d => d === '' ? '<span></span>' : `<button class="pk" data-k="${d}">${d}</button>`).join('')}</div></div></div>`;
   $('[data-back]').onclick = () => A.go(S().joriy ? 'uy' : 'tanla');
-  $$('[data-k]').forEach(k => k.onclick = () => { const d = k.dataset.k; if (d === '⌫') v = v.slice(0, -1); else if (v.length < 4) v += d; $('#pd').textContent = '●'.repeat(v.length) + ' ○'.repeat(4 - v.length).trim().replace(/^ /, ''); $('#pd').textContent = Array.from({ length: 4 }, (_, i) => i < v.length ? '●' : '○').join(' ');
-    if (v.length === 4) { const hsh = A.pinHash(v), s = S(); if (hsh === s.pin) { A.otaOk = { rol: 'admin', t: Date.now() }; A.screenOta(h); } else if (s.pinOta && hsh === s.pinOta) { A.otaOk = { rol: 'ota', t: Date.now() }; A.screenOta(h); } else { toast('PIN noto\'g\'ri'); v = ''; $('#pd').textContent = '○ ○ ○ ○'; FX.vibrate(80); } } });
+  let band = false;
+  $$('[data-k]').forEach(k => k.onclick = () => { if (band) return; const d = k.dataset.k; if (d === '⌫') v = v.slice(0, -1); else if (v.length < 4) v += d; $('#pd').textContent = '●'.repeat(v.length) + ' ○'.repeat(4 - v.length).trim().replace(/^ /, ''); $('#pd').textContent = Array.from({ length: 4 }, (_, i) => i < v.length ? '●' : '○').join(' ');
+    if (v.length === 4) { band = true; A.pinTek(v).then(r => { band = false; if (r) { A.otaOk = { rol: r, t: Date.now() }; A.screenOta(h); } else { toast('PIN noto\'g\'ri'); v = ''; $('#pd').textContent = '○ ○ ○ ○'; FX.vibrate(80); } }); } });
 }
 /* ================= 🔤 BILGAN HARFLARI TESTI (0.6.0, ~3 daqiqa) =================
    Maktabgacha bola harflarni allaqachon bilsa, ilova uni A, O dan boshlab sudramasin: kattalar harfni ko'rsatadi, bola tovushini aytadi → ✅ / ❌.
@@ -11029,7 +11044,7 @@ function start() {
   try { yvBosh(); } catch (e) { console.warn(e); }
   try { ybBosh(); } catch (e) { console.warn(e); }
   try { if (A.bulutStart) A.bulutStart(); } catch (e) { console.warn(e); }
-  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.1[0-3]\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": ♟ Shaxmat qirolligi, 🚲 velosiped yo'li, 🎒 maktabga tayyorlik, 👫 jamoa haftasi — uy ekranida!" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
+  if (oldVer && oldVer !== A.VER) setTimeout(() => toast(/^0\.13\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🔑 ota-ona PIN kodi endi har qurilmada to'g'ri tekshiriladi" : /^0\.1[0-2]\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": ♟ Shaxmat qirolligi, 🚲 velosiped yo'li, 🎒 maktabga tayyorlik, 👫 jamoa haftasi — uy ekranida!" : /^0\.(8|9)\./.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 🎁 bosqich sovg'alari, 🐾 jonivor, 🧸 xona, 👕 kiyinish, 🎨 rassom studiyasi — uy ekranida ko'rsatamiz!" : oldVer === '0.9.1' ? "🆕 Bilimjon v" + A.VERK + ": 🎤 Ovozim endi iPhone'da ham ovoz yozadi" : /^0\.(8\.|9\.0)/.test(oldVer) ? "🆕 Bilimjon v" + A.VERK + ": 📖 hikoya, 🃏 albom, 🎯 o'z maqsading, 🔥 olov, 👏 olqish, 👨‍👩‍👧 oilaviy viktorina, 🎤 ovozim — uy ekranida ko'rsatamiz!" : oldVer === '0.8.0' || oldVer === '0.8.1' ? "🆕 Bilimjon v8.2: 🏁 gonka endi asta-sekin qiyinlashadi, 🤝 jamoa sovg'asi, ☁️ yuborish belgisi" : oldVer === '0.8.0' ? "🆕 Bilimjon v8.1: 📡 natijalar internetsiz yuborilmay qolsa — 6 soatda eslatma chiqadi" : oldVer === '0.7.9' ? "🆕 Bilimjon v8: 📱 bitta bola — bitta qurilma, ⏱ dam olish o'yini 1 daqiqa (ota-ona ko'paytira oladi), 🔄 ilova endi o'zi yangilanadi" : oldVer === '0.7.8' ? "🆕 Bilimjon v8: 🔐 do'kondagi kassa endi «Orzu sandiqchasi» — pul orzu uchun alohida saqlanadi (foiz yo'q)" : oldVer === '0.7.7' ? "🆕 Bilimjon v8: 👆 ekran endi ikki marta bosilganda kattalashib qolmaydi (ikki barmoq bilan kattalashtirish — bor), 🏆 oilalar reyting guruhiga ulanish yaxshilandi" : oldVer === '0.7.6' ? '🆕 Bilimjon v8: masala savollaridagi ortiqcha «📄 Matn 1» oynasi olib tashlandi, matnlardagi imlo tuzatildi' : /^0\.7\.[45]$/.test(oldVer) ? '🆕 Bilimjon v8: 🎮 dam olishda 7 o\'yindan tanlov, 🏆 o\'yin reytingi (boshqa oila ham), 🏅 haftaning chempioni, 🔑 zal ota-ona ruxsati bilan' : oldVer === '0.7.4' ? '🆕 Bilimjon v8: 👨‍👩‍👧 ota-ona uchun bulut nazorati yaxshilandi, parol tiklash aniqroq' : oldVer === '0.7.3' ? '🆕 Bilimjon v8: 📈 savollar bola darajasiga to\'g\'ri moslashadi, 📊 hafta xulosasi aniqroq' : oldVer === '0.7.2' ? '🆕 Bilimjon v8: 🇬🇧 «🔊 Eshitish» — inglizcha so\'z yangi ovozda (iPhone jim rejimida ham)' : oldVer === '0.7.1' ? '🆕 Bilimjon v8: 🔊 iPhone\'da savol va inglizcha so\'z ovozi tuzatildi (jim rejimda ham eshitiladi)' : oldVer.indexOf('0.7.') === 0 ? '🆕 Bilimjon v8: 🔊 savollar o\'zbekcha ovozda o\'qiladi, 🤔 «Tushunmadim» tugmasi va 🙋 ota-onadan so\'rash!' : '🆕 Bilimjon v8: 🔊 savollar ovozda, 🗺️ sarguzasht xaritasi, 🎮 o\'yinlar zali, 🧺 oila bozori, 🤔 «Tushunmadim» tugmasi!'), 900);
 }
 start();
 })(window);
