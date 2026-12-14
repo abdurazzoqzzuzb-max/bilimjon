@@ -503,3 +503,10 @@ U so'radi (08.11 03:30, «PY»): 1) zal ota-ona ruxsati bilan HAR DOIM ochilsin;
 - 🎒 `A.uy13`: maktabgacha — «Maktabga tayyorlik» % (harflar 40%, mat zanjiri M1.4 gacha 40%, Y0 20%) + oy bo'yicha mashq; 1–2-sinf — «Maktab haftasi» (o'quv yili haftasi → M1./M2. zanjiri, «taxminiy» deb yozilgan); 👫 jamoa haftasi — o'ynagan bolalar × 4 missiya, maqsadda har bola o'z qurilmasida +15 ⭐ bir marta (`b.jm[hafta]`).
 - Sinov: `sinov/v0130/sinov_v0130.py` 31.
 - 0.13.1 (09.12, o'sha kuni): darvoza faqat bosqichda ≥2 missiya VA ≥4 xil kun o'ynalganda (`DAR_KUN`, `s.bk[bosq][sana]`) — kuniga 2 missiya bilan 2 kunda 2 bosqich o'tib, «tez kunda»ga urilmasin (TZ: 1 bosqich ≈ 1 hafta). Xaritada «Sarguzasht kunlari X/4».
+
+## 0.13.2 (14.12.2026) — 🔑 PIN bulut bilan ham
+- U: bir oilada telefon «boshqa qurilmada o'ynaydi» → o'tkazishda to'g'ri PIN'ni «noto'g'ri» dedi (kompyuterda ishlaydi). Tashxis (admin `qurilma`, `holat`): bulutdagi PIN to'g'ri; oila hujjatini oxirgi yozgan qurilma v0.8.0, bola egasi — kompyuter (0.13). Telefonning oila holati (`pin`/`oila.kod`) bulutdan orqada — `obuna()` «bu telefonda ham o'zgargan» bo'lsa bulutdagini olmaydi.
+- Tuzatish: `pinRol` (mahalliy) → mos kelmasa `A.bulutPin` (oila hujjati, bulutdagi `oila.kod` bilan fnv; 8 s chegara). Hamma PIN oynasi: qurilma o'tkazish, ota-ona paneli tugmalari, +10 daqiqa, zal ruxsati, sovg'a PIN, viktorina. Qurilma holati o'zgartirilmaydi.
+- Admin: `qurilma <email>` (tashxis), `"pin <PIN>"` (bulut bilan mosmi, PIN logga yozilmaydi), `"<bola> <id|ochiq>" HA` (biriktirish).
+- Sinov: `sinov/v0132/sinov_pin.py` 15/15, hammasi.sh 38/38, prod_e2e 23/23.
+- Ochiq savol: telefon oila holati nega bulutdan orqada qolgan (eski 0.8.0 qurilma? yuborish rad etilganmi?) — kuzatish.
